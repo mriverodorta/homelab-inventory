@@ -111,15 +111,25 @@ function packageManifest(packageDirectory) {
   return JSON.parse(readFileSync(resolve(repositoryRoot, packageDirectory, 'package.json'), 'utf8'))
 }
 
-function dryRunPack(packageDirectory) {
+export function parsePackManifest(output, packageName) {
+  const result = JSON.parse(output)
+  const entries = Array.isArray(result) ? result
+    : result && typeof result === 'object' && Object.keys(result).length === 1
+      && Object.hasOwn(result, packageName) ? [result[packageName]] : []
+  const pack = entries[0]
+  if (entries.length !== 1 || !pack || pack.name !== packageName
+    || typeof pack.version !== 'string' || !Array.isArray(pack.files) || !pack.files.length
+    || !pack.files.every((file) => file && typeof file.path === 'string' && file.path.length > 0)) {
+    throw new Error(`${packageName} returned an invalid npm pack manifest.`)
+  }
+  return pack
+}
+
+function dryRunPack(packageDirectory, packageName) {
   const output = shell('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
     cwd: resolve(repositoryRoot, packageDirectory),
   })
-  const result = JSON.parse(output)
-  if (!Array.isArray(result) || result.length !== 1) {
-    throw new Error(`${packageDirectory} returned an invalid npm pack manifest.`)
-  }
-  return result[0]
+  return parsePackManifest(output, packageName)
 }
 
 function assertCleanPackages() {
@@ -135,7 +145,7 @@ export function runPublicPackageAudit() {
 
   for (const packageDirectory of packageDirectories) {
     const manifest = packageManifest(packageDirectory)
-    const pack = dryRunPack(packageDirectory)
+    const pack = dryRunPack(packageDirectory, manifest.name)
     assertPublicPackageManifest(manifest)
     if (pack.name !== manifest.name || pack.version !== manifest.version) {
       throw new Error(`${manifest.name} npm pack identity does not match package.json.`)

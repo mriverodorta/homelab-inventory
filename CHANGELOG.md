@@ -6,6 +6,13 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+### Maintenance
+
+- Review and apply PRs #100-#105: Vitest 5.1.0, Vite 8.3.8, user-event 14.6.10, React Query 5.107.1, tailwind-merge 3.7.0, and commit-pinned CodeQL 4.39.4.
+- Let strictly development-only Dependabot version updates reach PR validation without a release-note entry. Runtime dependencies, package scripts, version changes, dependency additions/removals, and release integration still require reviewed notes.
+- Replace the scheduled Scout action's release-asset downloader with a SHA-256-pinned CLI download, bounded transport retries, fresh retry URLs, and temporary credentials. Checksum failures, exhausted downloads, authentication failures, and vulnerability findings remain fatal; neither scanner's all-severity policy changes.
+- Accept npm 12's package-keyed dry-run manifests as well as legacy arrays during public-package validation, retaining exact package identity and file-allowlist checks.
+
 ## [0.17.1] - 2026-11-11
 
 ### Security

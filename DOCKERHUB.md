@@ -21,6 +21,8 @@ GitHub is the source of truth for source history and pull-request review. Docker
 
 Scheduled image monitoring checks each channel's immutable AMD64 and ARM64 manifest directly from Docker Hub with both Docker Scout and Trivy. A scanner failure or any known vulnerability fails the security gate, including unfixed findings.
 
+The scheduled Scout check verifies a pinned CLI archive checksum and retries only temporary download failures. Vulnerability findings and authentication failures remain fatal. Monitoring removes its temporary credentials and downloaded files after each run.
+
 ## Features
 
 - **Visual inventory:** Arrange servers, NAS devices, PC builds, switches, patch panels, monitors, UPS systems, and power strips on an infinite canvas.

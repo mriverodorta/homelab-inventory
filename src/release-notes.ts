@@ -882,8 +882,13 @@ const RELEASE_0_17_1_DETAILS: UnreleasedReleaseNotes = {
 
 export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   highlights: [],
-  fixes: [],
-  notes: [],
+  fixes: [
+    'Scheduled image security monitoring now verifies pinned Scout downloads and retries temporary download failures without retrying or suppressing vulnerability findings.',
+  ],
+  notes: [
+    'Update React Query to 5.107.1 and tailwind-merge to 3.7.0, with Vite 8.3.8, Vitest 5.1.0, user-event 14.6.10, and CodeQL 4.39.4 maintenance updates.',
+    'Development-only Dependabot version updates can run CI without release notes; runtime, security, and release integration changes retain their documentation requirements.',
+  ],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {

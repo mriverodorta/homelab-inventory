@@ -4,9 +4,26 @@ import {
   assertAllowedTarballFiles,
   assertDependencyDirection,
   assertPublicPackageManifest,
+  parsePackManifest,
 } from './check-share-packages.mjs'
 
 describe('public package publication audit', () => {
+  const pack = { name: '@homelab-inventory/catalog-protocol', version: '0.2.1', files: [{ path: 'package.json' }] }
+
+  test('accepts legacy arrays and npm 12 package-keyed dry-run manifests', () => {
+    expect(parsePackManifest(JSON.stringify([pack]), pack.name)).toEqual(pack)
+    expect(parsePackManifest(JSON.stringify({ [pack.name]: pack }), pack.name)).toEqual(pack)
+  })
+
+  test.each([
+    null, [], [pack, pack], {}, { wrong: pack }, [null], [42],
+    { [pack.name]: pack, extra: pack },
+    [{ ...pack, name: 'wrong' }], [{ ...pack, files: null }],
+    [{ ...pack, files: [null] }], [{ ...pack, files: [{ path: 5 }] }],
+  ])('rejects ambiguous or malformed pack output %#', (value) => {
+    expect(() => parsePackManifest(JSON.stringify(value), pack.name)).toThrow('invalid npm pack manifest')
+  })
+
   test('requires the catalog protocol public package manifest', () => {
     expect(() => assertPublicPackageManifest({
       name: '@homelab-inventory/catalog-protocol',

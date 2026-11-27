@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
+import { isDeepStrictEqual } from 'node:util'
 
 const SKIP_MARKER = '[skip release-notes]'
 
@@ -119,6 +120,30 @@ function isDependabotWorkflowOnlyUpdate(files, runtimeFiles) {
   )
 }
 
+function isDependabotDevelopmentVersionUpdate(files) {
+  if (process.env.GITHUB_ACTOR !== 'dependabot[bot]'
+    || process.env.GITHUB_EVENT_NAME !== 'pull_request'
+    || !files.includes('package.json')
+    || !files.every((file) => file === 'package.json' || file === 'bun.lock')) return false
+
+  try {
+    const base = git(['merge-base', explicitBase ?? defaultBase(), 'HEAD'])
+    const { devDependencies: before, ...beforeRest } = JSON.parse(git(['show', `${base}:package.json`]))
+    const { devDependencies: after, ...afterRest } = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+    if (!before || !after || !isDeepStrictEqual(beforeRest, afterRest)
+      || !isDeepStrictEqual(Object.keys(before).sort(), Object.keys(after).sort())) return false
+
+    const changed = Object.keys(before).filter((key) => before[key] !== after[key])
+    const version = /^[~^]?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/
+    return changed.length > 0 && changed.every((key) => (
+      typeof before[key] === 'string' && typeof after[key] === 'string'
+      && version.test(before[key]) && version.test(after[key])
+    ))
+  } catch {
+    return false
+  }
+}
+
 function packageVersion() {
   return JSON.parse(fs.readFileSync('package.json', 'utf8')).version
 }
@@ -154,6 +179,10 @@ try {
   const runtimeFiles = files.filter((file) => isRuntimePath(file) && !isExemptPath(file))
 
   if (isDependabotWorkflowOnlyUpdate(files, runtimeFiles)) {
+    process.exit(0)
+  }
+
+  if (isDependabotDevelopmentVersionUpdate(files)) {
     process.exit(0)
   }
 

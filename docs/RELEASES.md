@@ -73,12 +73,32 @@ multi-platform Docker image. Missing or ambiguous architecture manifests fail
 closed. Scanner failures and known vulnerabilities still fail the job; there
 are no severity exclusions or unfixed-vulnerability exemptions.
 
+The scheduled Scout step uses `scripts/container-security/monitor-scout.mjs`
+instead of the Scout action's release-asset API downloader. Its CLI version and
+Linux archive SHA-256 digests are committed together. It selects the binary for
+the runner architecture, independently of the image architecture. Downloads use
+fresh public release URLs, a 60-second attempt timeout, a 200 MiB size limit, and
+at most five attempts with 1/2/4/8-second waits. Only connection failures and HTTP
+403/408/429/5xx responses retry. A bad checksum fails immediately. The scan runs
+once and propagates failure; it does not retry findings or hide authentication
+errors. Docker Hub login uses password stdin and an isolated temporary Docker
+configuration. The step removes downloads, credentials, and scanner cache in a
+finally block. Trivy remains independent and Scout still runs after Trivy fails.
+
 Dependabot runtime dependency PRs still require maintainer-reviewed Unreleased
 release notes before integration. A release-note gate failure is not a failed
 runtime regression test: add the consolidated notes, then run the full local
 test/build/security gates. Do not blindly add skip markers to runtime or
 security updates. GitHub PR integration and security advisory publication wait
 for the coordinated release; local readiness work does not bump the version.
+
+The release-note check exempts existing development-dependency version changes
+only for Dependabot `pull_request` events that change just `package.json` and
+optionally `bun.lock`. It compares the manifest against the Git merge base and
+rejects runtime dependency, script, version, override, dependency-set, source,
+and URL-specifier changes. This does not exempt local integration or push checks.
+Security-relevant development updates must still receive maintainer-reviewed
+release notes before release; the PR exception is not an automatic merge policy.
 
 Go standard-library findings in bundled agents require rebuilding the entire
 agent bundle with the fixed, digest-pinned Go patch, even when agent source and
