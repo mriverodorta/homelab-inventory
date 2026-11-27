@@ -880,7 +880,7 @@ const RELEASE_0_17_1_DETAILS: UnreleasedReleaseNotes = {
   notes: ['Update the scheduled CodeQL scanner to 4.39.3.', 'Shared Catalog Protocol 0.2.1 and Viewer React 0.1.2 keep existing catalog hashes and share contracts unchanged.'],
 }
 
-export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+const RELEASE_0_17_2_DETAILS: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
     'Scheduled image security monitoring now verifies pinned Scout downloads and retries temporary download failures without retrying or suppressing vulnerability findings.',
@@ -889,6 +889,12 @@ export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
     'Update React Query to 5.107.1 and tailwind-merge to 3.7.0, with Vite 8.3.8, Vitest 5.1.0, user-event 14.6.10, and CodeQL 4.39.4 maintenance updates.',
     'Development-only Dependabot version updates can run CI without release notes; runtime, security, and release integration changes retain their documentation requirements.',
   ],
+}
+
+export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+  highlights: [],
+  fixes: [],
+  notes: [],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {
@@ -1418,9 +1424,16 @@ const RELEASE_0_2_1_DETAILS: UnreleasedReleaseNotes = {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.17.2',
+    date: '2026-11-27',
+    channel: 'latest',
+    title: 'Dependency maintenance and reliable security monitoring',
+    ...RELEASE_0_17_2_DETAILS,
+  },
+  {
     version: '0.17.1',
     date: '2026-11-11',
-    channel: 'latest',
+    channel: 'release',
     title: 'Agent security and canvas maintenance',
     ...RELEASE_0_17_1_DETAILS,
   },

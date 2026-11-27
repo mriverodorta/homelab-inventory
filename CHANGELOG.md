@@ -6,6 +6,8 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+## [0.17.2] - 2026-11-27
+
 ### Maintenance
 
 - Review and apply PRs #100-#105: Vitest 5.1.0, Vite 8.3.8, user-event 14.6.10, React Query 5.107.1, tailwind-merge 3.7.0, and commit-pinned CodeQL 4.39.4.
