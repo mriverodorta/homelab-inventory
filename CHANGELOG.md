@@ -6,7 +6,11 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
-## [0.17.2] - 2026-11-27
+## [0.17.2] - 2026-11-28
+
+### Fixed
+
+- Sanitize agent hardware events, snapshots, and monitoring policies with staging identities. Validate foreign keys before committing sanitization, roll back on unexpected dependencies, and verify relationships again before staging approval. Production data is unchanged.
 
 ### Maintenance
 

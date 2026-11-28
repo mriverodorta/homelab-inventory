@@ -24,6 +24,13 @@ The final runtime is pinned to a reviewed Bun distroless multi-architecture dige
 
 ## Protected Push Gate
 
+Staging sanitization removes agent hardware events, snapshots, and monitoring
+policies together with agent identities. SQLite integrity and foreign-key checks
+run before sanitization, inside its transaction before commit, and during
+independent staging validation. An unhandled dependency fails closed and rolls
+back the database changes. Sanitization only changes the local snapshot, never
+the production database.
+
 Every push to `main` or `stable` must carry two local proofs for the exact commit:
 
 1. `bun run ci:verify` passed the shared GitHub/local validation contract with Bun 1.3.14 and Rust 1.94.1.

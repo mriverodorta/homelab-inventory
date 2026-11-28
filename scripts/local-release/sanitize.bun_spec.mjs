@@ -30,6 +30,12 @@ async function fixture() {
     INSERT INTO agents VALUES(1,'key');
     CREATE TABLE agent_host_bindings(id INTEGER PRIMARY KEY, agent_id INTEGER REFERENCES agents(id));
     INSERT INTO agent_host_bindings VALUES(1,1);
+    CREATE TABLE agent_hardware_snapshots(id INTEGER PRIMARY KEY, agent_id INTEGER REFERENCES agents(id) ON DELETE CASCADE, host_item_id INTEGER REFERENCES inventory_items(id), payload_json TEXT);
+    INSERT INTO agent_hardware_snapshots VALUES(1,1,1,'{"hardware":"private"}');
+    CREATE TABLE agent_hardware_events(id INTEGER PRIMARY KEY, snapshot_id INTEGER REFERENCES agent_hardware_snapshots(id) ON DELETE CASCADE);
+    INSERT INTO agent_hardware_events VALUES(1,1);
+    CREATE TABLE agent_monitoring_policies(id INTEGER PRIMARY KEY, host_item_id INTEGER REFERENCES inventory_items(id), policy_json TEXT);
+    INSERT INTO agent_monitoring_policies VALUES(1,1,'{"service":"private"}');
     CREATE TABLE registry_installation_projection(id INTEGER PRIMARY KEY, client_instance_id TEXT);
     INSERT INTO registry_installation_projection VALUES(1,'uuid');
     CREATE TABLE registry_contribution_outbox(id INTEGER PRIMARY KEY);
@@ -51,10 +57,47 @@ describe('staging sanitization', () => {
     expect(database.query('SELECT name FROM inventory_items').get()).toEqual({ name: 'Keep me' })
     expect(database.query('SELECT COUNT(*) AS count FROM credentials').get().count).toBe(0)
     expect(database.query('SELECT COUNT(*) AS count FROM agents').get().count).toBe(0)
+    for (const table of ['agent_hardware_snapshots', 'agent_hardware_events', 'agent_monitoring_policies']) {
+      expect(database.query(`SELECT COUNT(*) AS count FROM ${table}`).get().count).toBe(0)
+    }
+    expect(database.query('PRAGMA foreign_key_check').all()).toEqual([])
     expect(database.query('SELECT enabled FROM authentication_settings').get().enabled).toBe(0)
     database.close(false)
     await expect(fs.stat(path.join(root, 'registry'))).rejects.toMatchObject({ code: 'ENOENT' })
     await expect(validateStagingData(root)).resolves.toMatchObject({ fingerprint: result.fingerprint })
+    await expect(sanitizeStagingData(root)).resolves.toMatchObject({ fingerprint: expect.any(String) })
+    const repeated = new Database(path.join(root, 'databases', 'homelab-inventory.sqlite'), { readonly: true })
+    expect(repeated.query('SELECT * FROM inventory_items').all()).toEqual([{ id: 1, name: 'Keep me' }])
+    expect(repeated.query('SELECT COUNT(*) AS count FROM agent_hardware_snapshots').get().count).toBe(0)
+    expect(repeated.query('PRAGMA foreign_key_check').all()).toEqual([])
+    repeated.close(false)
+  })
+
+  test('rolls back database sanitization when an unhandled relationship would become orphaned', async () => {
+    const root = await fixture()
+    const file = path.join(root, 'databases', 'homelab-inventory.sqlite')
+    const database = new Database(file)
+    database.exec('CREATE TABLE future_agent_child(id INTEGER PRIMARY KEY, agent_id INTEGER REFERENCES agents(id)); INSERT INTO future_agent_child VALUES(1,1);')
+    const tables = ['agents', 'agent_hardware_snapshots', 'agent_hardware_events', 'credentials', 'authentication_settings', 'inventory_items']
+    const before = tables.map((table) => database.query(`SELECT * FROM ${table}`).all())
+    database.close(false)
+
+    await expect(sanitizeStagingData(root)).rejects.toThrow('integrity validation')
+
+    const after = new Database(file, { readonly: true })
+    expect(tables.map((table) => after.query(`SELECT * FROM ${table}`).all())).toEqual(before)
+    expect(after.query('PRAGMA foreign_key_check').all()).toEqual([])
+    after.close(false)
+    expect(await fs.readFile(path.join(root, 'registry', 'installation-ed25519.pem'), 'utf8')).toBe('private')
+  })
+
+  test('rejects broken relationships during independent staging validation', async () => {
+    const root = await fixture()
+    await sanitizeStagingData(root)
+    const database = new Database(path.join(root, 'databases', 'homelab-inventory.sqlite'))
+    database.exec('PRAGMA foreign_keys=OFF; CREATE TABLE future_inventory_child(id INTEGER PRIMARY KEY, item_id INTEGER REFERENCES inventory_items(id)); INSERT INTO future_inventory_child VALUES(1,999);')
+    database.close(false)
+    await expect(validateStagingData(root)).rejects.toThrow('integrity validation')
   })
 
   test('allows empty runtime backup directories but rejects backup files', async () => {

@@ -883,6 +883,7 @@ const RELEASE_0_17_1_DETAILS: UnreleasedReleaseNotes = {
 const RELEASE_0_17_2_DETAILS: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
+    'Release staging now removes dependent agent records safely and rolls back sanitization if database relationships fail validation.',
     'Scheduled image security monitoring now verifies pinned Scout downloads and retries temporary download failures without retrying or suppressing vulnerability findings.',
   ],
   notes: [
@@ -1425,7 +1426,7 @@ const RELEASE_0_2_1_DETAILS: UnreleasedReleaseNotes = {
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
     version: '0.17.2',
-    date: '2026-11-27',
+    date: '2026-11-28',
     channel: 'latest',
     title: 'Dependency maintenance and reliable security monitoring',
     ...RELEASE_0_17_2_DETAILS,

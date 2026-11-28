@@ -20,6 +20,9 @@ const EMPTY_TABLES = [
   'agent_enrollment_codes',
   'agent_host_bindings',
   'agent_identity_aliases',
+  'agent_hardware_events',
+  'agent_hardware_snapshots',
+  'agent_monitoring_policies',
   'agents',
   'credentials',
   'identity_link_requests',
@@ -51,9 +54,15 @@ function tableExists(database, table) {
   return Boolean(database.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))
 }
 
+function assertCoreIntegrity(database) {
+  const integrity = database.query('PRAGMA quick_check').get()?.quick_check
+  const foreignKeys = database.query('PRAGMA foreign_key_check').all()
+  if (integrity !== 'ok' || foreignKeys.length > 0) throw new Error('Sanitized core database failed integrity validation.')
+}
+
 function sanitizeCore(database) {
+  assertCoreIntegrity(database)
   const operation = database.transaction(() => {
-    database.exec('PRAGMA foreign_keys = OFF;')
     for (const table of EMPTY_TABLES) if (tableExists(database, table)) database.exec(`DELETE FROM "${table}";`)
     if (tableExists(database, 'authentication_settings')) {
       database.exec(`UPDATE authentication_settings SET
@@ -75,12 +84,12 @@ function sanitizeCore(database) {
     }
     if (tableExists(database, 'backup_operations')) database.exec('DELETE FROM backup_operations;')
     if (tableExists(database, 'backup_restore_journal')) database.exec('DELETE FROM backup_restore_journal;')
-    database.exec('PRAGMA foreign_keys = ON;')
+    assertCoreIntegrity(database)
   })
-  operation()
-  const integrity = database.query('PRAGMA quick_check').get()?.quick_check
-  const foreignKeys = database.query('PRAGMA foreign_key_check').all()
-  if (integrity !== 'ok' || foreignKeys.length > 0) throw new Error('Sanitized core database failed integrity validation.')
+  // SQLite cannot change foreign-key enforcement inside a transaction.
+  // Validate before commit so an unknown dependent table rolls back all changes.
+  database.exec('PRAGMA foreign_keys = OFF;')
+  try { operation() } finally { database.exec('PRAGMA foreign_keys = ON;') }
 }
 
 async function fingerprintDirectory(directory) {
@@ -170,7 +179,7 @@ export async function validateStagingData(dataDir, { allowGeneratedMigrationBack
   }
   const database = new Database(corePath)
   try {
-    if (database.query('PRAGMA quick_check').get()?.quick_check !== 'ok') throw new Error('Staging core database is invalid.')
+    assertCoreIntegrity(database)
     if (tableExists(database, 'authentication_settings')) {
       const row = database.query('SELECT enabled, local_enabled, oidc_enabled FROM authentication_settings WHERE id = 1').get()
       if (row && (row.enabled || row.local_enabled || row.oidc_enabled)) throw new Error('Staging authentication remains enabled.')
