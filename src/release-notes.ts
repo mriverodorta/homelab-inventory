@@ -884,6 +884,7 @@ const RELEASE_0_17_2_DETAILS: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
     'Release staging now removes dependent agent records safely and rolls back sanitization if database relationships fail validation.',
+    'Release verification supports Docker manifest-based image IDs while preserving exact configuration and layer integrity checks.',
     'Scheduled image security monitoring now verifies pinned Scout downloads and retries temporary download failures without retrying or suppressing vulnerability findings.',
   ],
   notes: [

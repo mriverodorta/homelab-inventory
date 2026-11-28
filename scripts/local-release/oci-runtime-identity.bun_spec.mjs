@@ -209,6 +209,27 @@ describe('OCI runtime identity', () => {
     }
   })
 
+  test('requires verified export linkage for containerd manifest IDs and retains all runtime checks', async () => {
+    const fixture = await writeArchive()
+    try {
+      const identity = await readOciRuntimeIdentity({ archive: fixture.archive, candidateDigest: fixture.candidateDigest, platform: 'linux/arm64' })
+      const manifestId = `sha256:${'4'.repeat(64)}`
+      const inspect = { Id: manifestId, Descriptor: { digest: manifestId }, Os: 'linux', Architecture: 'arm64', RootFS: { Layers: fixture.diffIds }, Config: { Labels: identity.labels } }
+      const exportedIdentity = { ...identity, candidateDigest: manifestId }
+      expect(verifyLoadedRuntimeIdentity({ candidate, identity, inspect, exportedIdentity })).toEqual(identity)
+      expect(() => verifyLoadedRuntimeIdentity({ candidate, identity, inspect })).toThrow('config digest')
+      for (const change of [{ candidateDigest: fixture.candidateDigest }, { configDigest: manifestId }]) {
+        expect(() => verifyLoadedRuntimeIdentity({ candidate, identity, inspect, exportedIdentity: { ...exportedIdentity, ...change } })).toThrow('config digest')
+      }
+      expect(() => verifyLoadedRuntimeIdentity({ candidate, identity, inspect: { ...inspect, Descriptor: undefined }, exportedIdentity })).toThrow('config digest')
+      expect(() => verifyLoadedRuntimeIdentity({ candidate, identity, inspect: { ...inspect, RootFS: { Layers: [] } }, exportedIdentity })).toThrow('rootfs diff IDs')
+      expect(() => verifyLoadedRuntimeIdentity({ candidate, identity, inspect: { ...inspect, Architecture: 'amd64' }, exportedIdentity })).toThrow('platform')
+      expect(() => verifyLoadedRuntimeIdentity({ candidate, identity, inspect: { ...inspect, Config: { Labels: {} } }, exportedIdentity })).toThrow('metadata')
+    } finally {
+      await fs.rm(fixture.root, { recursive: true, force: true })
+    }
+  })
+
   test('creates a Docker load archive while preserving config bytes and verified diff IDs', async () => {
     const fixture = await writeLoadableArchive()
     const output = path.join(fixture.root, 'candidate.docker.tar')

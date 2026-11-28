@@ -31,6 +31,12 @@ independent staging validation. An unhandled dependency fails closed and rolls
 back the database changes. Sanitization only changes the local snapshot, never
 the production database.
 
+When Docker reports a manifest digest as the loaded image ID, validation exports
+that exact ID to a temporary local archive. It verifies the descriptor and config
+hashes, then compares the config digest, platform, rootfs diff IDs, and release
+metadata against the original candidate. Missing or mismatched evidence fails
+closed. The temporary export is removed on success and failure.
+
 Every push to `main` or `stable` must carry two local proofs for the exact commit:
 
 1. `bun run ci:verify` passed the shared GitHub/local validation contract with Bun 1.3.14 and Rust 1.94.1.

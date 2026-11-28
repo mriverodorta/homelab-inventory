@@ -11,6 +11,7 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 ### Fixed
 
 - Sanitize agent hardware events, snapshots, and monitoring policies with staging identities. Validate foreign keys before committing sanitization, roll back on unexpected dependencies, and verify relationships again before staging approval. Production data is unchanged.
+- Verify loaded candidate configuration through a hash-verified local export when Docker reports a manifest ID instead of a config ID. Retain exact config, platform, layer, and release-metadata checks and remove the temporary export afterward.
 
 ### Maintenance
 

@@ -261,11 +261,20 @@ export async function createDockerLoadArchive({ archive, candidateDigest, platfo
   return projection.identity
 }
 
-export function verifyLoadedRuntimeIdentity({ candidate, identity, inspect }) {
+export function verifyLoadedRuntimeIdentity({ candidate, identity, inspect, exportedIdentity }) {
   const value = typeof inspect === 'string' ? JSON.parse(inspect) : inspect
   const loaded = Array.isArray(value) ? value[0] : value
   if (!loaded || typeof loaded !== 'object') throw new Error('Docker inspect did not return a loaded candidate image.')
-  if (loaded.Id !== identity.configDigest) throw new Error('Loaded candidate config digest differs from the OCI archive.')
+  if (loaded.Id !== identity.configDigest) {
+    // Containerd-backed Docker can report a manifest digest instead of the config digest.
+    // Only a hash-verified export of that exact loaded ID can prove its config identity.
+    if (!exportedIdentity
+      || loaded.Descriptor?.digest !== loaded.Id
+      || exportedIdentity.candidateDigest !== loaded.Id
+      || exportedIdentity.configDigest !== identity.configDigest) {
+      throw new Error('Loaded candidate config digest differs from the OCI archive.')
+    }
+  }
   if (loaded.Os !== identity.os || loaded.Architecture !== identity.architecture) {
     throw new Error('Loaded candidate platform differs from the OCI archive.')
   }

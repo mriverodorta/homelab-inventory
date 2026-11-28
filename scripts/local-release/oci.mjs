@@ -144,7 +144,20 @@ export async function loadOciCandidate(candidate, paths, { monotonicNow = () => 
     }
   }
   const { stdout } = await run(['docker', 'image', 'inspect', candidate.image], { capture: true, log: false })
-  verifyLoadedRuntimeIdentity({ candidate, identity, inspect: stdout })
+  const loaded = JSON.parse(stdout)[0]
+  let exportedIdentity
+  if (loaded?.Id !== identity.configDigest && loaded?.Descriptor?.digest === loaded?.Id
+    && /^sha256:[0-9a-f]{64}$/.test(loaded.Id)) {
+    const proofRoot = await fs.mkdtemp(path.join(path.dirname(candidate.archive), '.docker-proof-'))
+    try {
+      const archive = path.join(proofRoot, 'loaded.oci.tar')
+      await run(['docker', 'image', 'save', '--output', archive, loaded.Id])
+      exportedIdentity = await readOciRuntimeIdentity({ archive, candidateDigest: loaded.Id, platform: candidate.platform })
+    } finally {
+      await fs.rm(proofRoot, { recursive: true, force: true })
+    }
+  }
+  verifyLoadedRuntimeIdentity({ candidate, identity, inspect: stdout, exportedIdentity })
   return {
     ...candidate,
     loadMode: localLoadUnsupported ? 'registry-fallback' : 'local-archive',
