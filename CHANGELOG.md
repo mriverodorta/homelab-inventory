@@ -6,6 +6,10 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+### Maintenance
+
+- Accept the exact Docker Hub-qualified immutable image references emitted by the scheduled security monitor. Add resolver-to-Scout coverage for all four channel/platform targets while retaining rejection of other registries, repositories, mutable tags, and malformed digests. This workflow-only correction does not require a new application release or Docker image publication.
+
 ## [0.17.2] - 2026-11-28
 
 ### Fixed

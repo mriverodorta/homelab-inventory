@@ -127,4 +127,17 @@ describe('verified Scout monitor download', () => {
       })).rejects.not.toThrow('must not download')
     }
   })
+
+  test.each([
+    `docker.io.evil.test/${imageRef}`,
+    `evil.test/${imageRef}`,
+    `docker.io/other/homelab-inventory@sha256:${'a'.repeat(64)}`,
+    `https://docker.io/${imageRef}`,
+    `docker.io/${imageRef}:latest`,
+    `docker.io/${imageRef}?tag=latest`,
+    'docker.io/mriverodorta/homelab-inventory:latest',
+    'docker.io/mriverodorta/homelab-inventory@sha256:abc',
+  ])('rejects non-allowlisted or mutable reference %s', (reference) => {
+    expect(() => scoutArguments(reference, 'linux/amd64')).toThrow()
+  })
 })

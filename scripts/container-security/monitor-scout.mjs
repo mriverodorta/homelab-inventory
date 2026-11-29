@@ -24,7 +24,7 @@ export function scoutAsset(architecture = process.arch) {
 }
 
 export function scoutArguments(imageRef, platform) {
-  if (!/^mriverodorta\/homelab-inventory@sha256:[a-f0-9]{64}$/.test(imageRef)
+  if (!/^(?:docker\.io\/)?mriverodorta\/homelab-inventory@sha256:[a-f0-9]{64}$/.test(imageRef)
     || !['linux/amd64', 'linux/arm64'].includes(platform)) {
     throw new Error('Scout requires an immutable Homelab Inventory image and supported platform.')
   }

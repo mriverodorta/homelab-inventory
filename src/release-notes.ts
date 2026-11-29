@@ -896,7 +896,9 @@ const RELEASE_0_17_2_DETAILS: UnreleasedReleaseNotes = {
 export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [],
-  notes: [],
+  notes: [
+    'Fix scheduled security monitoring of Docker Hub-qualified image references while retaining immutable digest validation and all-severity vulnerability gates.',
+  ],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {
