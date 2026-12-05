@@ -893,7 +893,7 @@ const RELEASE_0_17_2_DETAILS: UnreleasedReleaseNotes = {
   ],
 }
 
-export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+const RELEASE_0_17_3_DETAILS: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
     'Update glob matching to minimatch 11.0.8 to fix denial-of-service and literal-escaping vulnerabilities, with regression coverage for authorization behavior.',
@@ -902,6 +902,12 @@ export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
     'Update Recharts to 3.11.2 and TanStack Virtual to 3.14.28, with React types 19.3.3, Vite 8.4.0, and CodeQL 4.39.5 maintenance updates.',
     'Fix scheduled security monitoring of Docker Hub-qualified image references while retaining immutable digest validation and all-severity vulnerability gates.',
   ],
+}
+
+export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+  highlights: [],
+  fixes: [],
+  notes: [],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {
@@ -1431,9 +1437,16 @@ const RELEASE_0_2_1_DETAILS: UnreleasedReleaseNotes = {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.17.3',
+    date: '2026-12-05',
+    channel: 'latest',
+    title: 'Glob matching security and dependency maintenance',
+    ...RELEASE_0_17_3_DETAILS,
+  },
+  {
     version: '0.17.2',
     date: '2026-11-28',
-    channel: 'latest',
+    channel: 'release',
     title: 'Dependency maintenance and reliable security monitoring',
     ...RELEASE_0_17_2_DETAILS,
   },

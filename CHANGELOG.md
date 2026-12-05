@@ -6,6 +6,8 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+## [0.17.3] - 2026-12-05
+
 ### Security
 
 - Pin minimatch 11.0.8 across runtime and development dependencies to address CVE-2026-140008 and CVE-2026-140006. Add regression checks for bounded wildcard compilation, fail-closed oversized expansions, escaped literals, and unchanged Casbin authorization decisions.
