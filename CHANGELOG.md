@@ -6,8 +6,13 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+### Security
+
+- Pin minimatch 11.0.8 across runtime and development dependencies to address CVE-2026-140008 and CVE-2026-140006. Add regression checks for bounded wildcard compilation, fail-closed oversized expansions, escaped literals, and unchanged Casbin authorization decisions.
+
 ### Maintenance
 
+- Apply reviewed CodeQL 4.39.5, React types 19.3.3, Recharts 3.11.2, TanStack Virtual 3.14.28, and Vite 8.4.0 updates. Keep React Flow 12 until the separate major-version canvas and shared-viewer migration is validated.
 - Accept the exact Docker Hub-qualified immutable image references emitted by the scheduled security monitor. Add resolver-to-Scout coverage for all four channel/platform targets while retaining rejection of other registries, repositories, mutable tags, and malformed digests. This workflow-only correction does not require a new application release or Docker image publication.
 
 ## [0.17.2] - 2026-11-28

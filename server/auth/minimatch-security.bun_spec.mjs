@@ -4,16 +4,46 @@ import { newEnforcer, newModel, StringAdapter } from 'casbin'
 
 const require = createRequire(import.meta.url)
 const casbinRequire = createRequire(require.resolve('casbin'))
-const { Minimatch } = casbinRequire('minimatch')
+const { Minimatch, escape, minimatch } = casbinRequire('minimatch')
 
-test('Casbin minimatch bounds globstar-parent expansion (CVE-2026-118764)', () => {
-  // Eight segments reproduce the unbounded expansion without hanging an old build.
-  const matcher = new Minimatch(Array(8).fill('**/../a/b').join('/'), {
+test('Casbin minimatch rejects incomplete globstar-parent expansion', () => {
+  const options = {
     optimizationLevel: 2,
     braceExpandMax: 64,
-  })
+  }
+  // A truncated expansion can change authorization decisions, including negation.
+  const excessive = Array(8).fill('**/../a/b').join('/')
+  for (const pattern of [excessive, `!${excessive}`]) {
+    expect(() => new Minimatch(pattern, options)).toThrow(RangeError)
+  }
+  const supported = Array(6).fill('**/../a/b').join('/')
+  const matcher = new Minimatch(supported, options)
   expect(matcher.set.length).toBeLessThanOrEqual(64)
-  expect(matcher.match(Array(8).fill('../a/b').join('/'))).toBe(true)
+  expect(matcher.match(Array(6).fill('../a/b').join('/'))).toBe(true)
+})
+
+test('Casbin resolves the reviewed minimatch security patch', () => {
+  expect(casbinRequire('minimatch/package.json').version).toBe('11.0.8')
+})
+
+test('escaped literals cannot become negated patterns or comments (CVE-2026-140006)', () => {
+  for (const literal of ['!admin', '#inventory', '{first,second}', 'a*b', 'a?b']) {
+    for (const windowsPathsNoEscape of [false, true]) {
+      const options = { windowsPathsNoEscape, magicalBraces: true }
+      const pattern = escape(literal, options)
+      expect(minimatch(literal, pattern, options)).toBe(true)
+      expect(minimatch('unrelated', pattern, options)).toBe(false)
+    }
+  }
+})
+
+test('long wildcard compilation remains bounded (CVE-2026-140008)', () => {
+  const pattern = Array(16_000).fill('*').join('/')
+  const start = performance.now()
+  const matcher = new Minimatch(pattern)
+  expect(performance.now() - start).toBeLessThan(2_000)
+  expect(matcher.set.length).toBe(1)
+  expect(matcher.globParts[0].length).toBe(16_000)
 })
 
 test('patched glob matching preserves Casbin authorization decisions', async () => {

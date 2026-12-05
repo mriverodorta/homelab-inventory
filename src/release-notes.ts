@@ -895,8 +895,11 @@ const RELEASE_0_17_2_DETAILS: UnreleasedReleaseNotes = {
 
 export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   highlights: [],
-  fixes: [],
+  fixes: [
+    'Update glob matching to minimatch 11.0.8 to fix denial-of-service and literal-escaping vulnerabilities, with regression coverage for authorization behavior.',
+  ],
   notes: [
+    'Update Recharts to 3.11.2 and TanStack Virtual to 3.14.28, with React types 19.3.3, Vite 8.4.0, and CodeQL 4.39.5 maintenance updates.',
     'Fix scheduled security monitoring of Docker Hub-qualified image references while retaining immutable digest validation and all-severity vulnerability gates.',
   ],
 }
