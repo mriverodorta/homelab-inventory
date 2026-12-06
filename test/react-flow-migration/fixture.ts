@@ -23,7 +23,10 @@ export function createInteractionFixture(workspaceId: number): ProjectState {
       ports: [{ id: 1, kind: 'keystone', type: 'rj45', slotNumber: 1, origin: 'fixed', endpoints: [{ id: 1, side: 'front' }, { id: 2, side: 'back' }] }],
     },
     { id: 1, key: 'powerStrip:1', type: 'powerStrip', name: 'Synthetic Power Strip', specs: { outlets: 1 }, ports: [{ id: 2, key: 'outlet-1', kind: 'power-port', type: 'ac-outlet', slotNumber: 1, origin: 'fixed' }] },
-    { id: 1, key: 'monitor:1', type: 'monitor', name: 'Synthetic Display', ports: [{ id: 1, kind: 'video', type: 'hdmi', slotNumber: 1, origin: 'fixed' }] },
+    { id: 1, key: 'monitor:1', type: 'monitor', name: 'Synthetic Display', ports: [
+      { id: 1, kind: 'video', type: 'hdmi', slotNumber: 1, origin: 'fixed' },
+      { id: 2, key: 'ac-input', kind: 'power-port', type: 'ac-input', slotNumber: 1, origin: 'fixed' },
+    ] },
   ]
   return {
     ...base, items: Object.fromEntries(items.map(item => [item.key!, item])),
@@ -31,7 +34,7 @@ export function createInteractionFixture(workspaceId: number): ProjectState {
     placements: items.filter(item => item.type !== 'ram').map((item, index) => ({ serverId: item.key!, x: 48 + (index % 2) * 480, y: 48 + Math.floor(index / 2) * 360 })),
     connections: [
       { id: 1, type: 'network', createdAt: FIXTURE_TIME, from: { itemId: 'server:1', portId: 1 }, to: { itemId: 'patchPanel:1', portId: 1, endpointId: 2 } },
-      { id: 2, type: 'power', createdAt: FIXTURE_TIME, from: { itemId: 'powerStrip:1', portId: 2 }, to: { itemId: 'server:1', portId: 2 } },
+      { id: 2, type: 'power', createdAt: FIXTURE_TIME, from: { itemId: 'powerStrip:1', portId: 2 }, to: { itemId: 'monitor:1', portId: 2 } },
       { id: 3, type: 'display', createdAt: FIXTURE_TIME, from: { itemId: 'server:1', portId: 3 }, to: { itemId: 'monitor:1', portId: 1 } },
     ],
     nextAssignmentId: 2, nextConnectionId: 4,

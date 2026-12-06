@@ -24,6 +24,28 @@ const readyCanvas: HookProps = {
 }
 
 describe('Canvas engine reactivation', () => {
+  it('ignores interrupted, failed, and parked activations until the matching ready generation returns', () => {
+    const focusCanvasItem = vi.fn()
+    const { rerender, unmount } = renderHook(
+      (props: HookProps) => useCanvasEngineReactivation({ ...props, focusCanvasItem }),
+      { initialProps: { ...readyCanvas, enginePhase: 'loading' as const } as HookProps },
+    )
+    for (const enginePhase of ['failed', 'unsupported', 'rebuilding', 'conflict'] as const) {
+      rerender({ ...readyCanvas, enginePhase })
+    }
+    rerender({ ...readyCanvas, canvasWorkspaceActive: false })
+    expect(focusCanvasItem).not.toHaveBeenCalled()
+    rerender({ ...readyCanvas, engineRuntimeKey: 'account:1:canvas:3', selectedItemId: 'server:8' })
+    expect(focusCanvasItem).toHaveBeenCalledExactlyOnceWith('server:8')
+    rerender({ ...readyCanvas, enginePhase: 'loading' })
+    expect(focusCanvasItem).toHaveBeenCalledOnce()
+    rerender(readyCanvas)
+    expect(focusCanvasItem).toHaveBeenCalledTimes(2)
+    expect(focusCanvasItem).toHaveBeenLastCalledWith('server:7')
+    unmount()
+    expect(focusCanvasItem).toHaveBeenCalledTimes(2)
+  })
+
   it('focuses a preserved item once after each engine runtime generation becomes ready', () => {
     const focusCanvasItem = vi.fn()
     const { rerender } = renderHook(

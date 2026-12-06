@@ -20,6 +20,7 @@ test('seeds four current-schema canvases and refuses to overwrite the fixture', 
     expect(core.database.query('PRAGMA foreign_key_check').all()).toEqual([])
     expect(core.database.query('PRAGMA integrity_check').get()).toEqual({ integrity_check: 'ok' })
     expect(receipt.canvases).toHaveLength(4)
+    expect(store.getRegistryState().settings).toMatchObject({ mode: 'disabled', automaticContributions: false })
     for (const { id } of receipt.canvases) {
       const project = store.getWorkspace(receipt.projectId, id)
       expect(project.placements).toHaveLength(20)
@@ -47,10 +48,17 @@ test('persists independent assignment identities and fixed components in every i
       expect(project.placements).toHaveLength(4)
       expect(project.assignments).toHaveLength(1)
       expect(project.connections).toHaveLength(3)
+      const power = project.connections.find(connection => connection.type === 'power')!
+      expect(project.items[power.to.itemId].type).toBe('monitor')
+      expect(project.items[power.to.itemId].ports?.find(port => port.id === power.to.portId)?.key).toBe('ac-input')
       expect(Object.values(project.items).find(item => item.type === 'server')?.fixedComponents).toHaveLength(1)
       expect(ids.has(project.assignments[0].id)).toBe(false)
       ids.add(project.assignments[0].id)
     }
     expect(core.database.query('PRAGMA foreign_key_check').all()).toEqual([])
+    const project = store.getWorkspace(receipt.projectId, receipt.canvases[0].id)
+    const panel = Object.values(project.items).find(item => item.type === 'patchPanel')!
+    expect(() => store.forWorkspace(receipt.projectId, receipt.canvases[0].id)
+      .updateInventoryItemAndReconcileCatalog({ type: panel.type, id: panel.id }, panel, 'a'.repeat(64))).not.toThrow()
   } finally { store.close() }
 }, 30_000)

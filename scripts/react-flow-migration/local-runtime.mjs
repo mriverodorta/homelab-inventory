@@ -90,7 +90,7 @@ export async function startLocalRuntime({ root, port, bun = process.execPath }) 
       try {
         const response = await fetch(`${origin}/api/health`, { signal: AbortSignal.timeout(1000) })
         const health = await response.json()
-        if (response.ok && health.ok && health.mode === 'staging') return { origin, dataDir: env.DATA_DIR, stop }
+        if (response.ok && health.ok && health.mode === 'staging') return { origin, dataDir: env.DATA_DIR, stop, diagnostics: () => output }
       } catch { /* Readiness is polled only by this task-scoped test runner. */ }
       await new Promise(done => setTimeout(done, 250))
     }

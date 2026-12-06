@@ -60,6 +60,54 @@ function fixture({
 }
 
 describe('CanvasRuntimeManager', () => {
+  it('marks a parked canvas dirty without rebuilding the active canvas and refreshes it once on return', async () => {
+    const { clients, sources, manager } = fixture()
+    manager.activate(scope(2))
+    manager.activate(scope(3))
+    await vi.waitFor(() => expect(sources.size).toBe(2))
+    const source = sources.get('/api/engine/events?projectId=1&workspaceId=2')!
+    const invalidation = source.addEventListener.mock.calls.find(([kind]) => kind === 'project-invalidated')![1]
+    invalidation({ data: JSON.stringify({ revision: 25 }) })
+    expect(clients.get(2)!.rebuild).not.toHaveBeenCalled()
+    expect(clients.get(3)!.rebuild).not.toHaveBeenCalled()
+    expect(manager.snapshot().runtimeKey).toBe('account%3A1:1:3:canvas')
+    expect(manager.runtime('account%3A1:1:2:canvas')!.dirty).toBe(true)
+    manager.activate(scope(2))
+    await vi.waitFor(() => expect(clients.get(2)!.rebuild).toHaveBeenCalledOnce())
+    manager.activate(scope(3))
+    manager.activate(scope(2))
+    expect(clients.get(2)!.rebuild).toHaveBeenCalledOnce()
+    manager.dispose()
+  })
+
+  it('does not let a delayed start for A replace B or restart an already ready runtime', async () => {
+    let finishA!: () => void
+    const clients = new Map<number, DomainEngineClient>()
+    const manager = new CanvasRuntimeManager({
+      clientFactory: scope => {
+        const client = stubClient(scope.workspaceId)
+        if (scope.workspaceId === 2) {
+          const original = client.start.bind(client)
+          client.start = vi.fn(() => new Promise<void>(resolve => {
+            finishA = () => { void original().then(resolve) }
+          }))
+        }
+        clients.set(scope.workspaceId, client)
+        return client
+      },
+      eventSourceFactory: () => ({ addEventListener() {}, close() {} }) as unknown as EventSource,
+    })
+    manager.activate(scope(2))
+    manager.activate(scope(3))
+    await vi.waitFor(() => expect(manager.snapshot().state.phase).toBe('ready'))
+    finishA()
+    await vi.waitFor(() => expect(manager.runtime('account%3A1:1:2:canvas')!.state.phase).toBe('ready'))
+    expect(manager.snapshot().client).toBe(clients.get(3))
+    manager.activate(scope(2))
+    expect(clients.get(2)!.start).toHaveBeenCalledOnce()
+    manager.dispose()
+  })
+
   it('keeps a ready Canvas runtime warm while Systems is active', async () => {
     const { clients, manager } = fixture()
     manager.activate(scope(2))

@@ -73,3 +73,52 @@ baseline harness. It removes its database and `dist/framing` on exit. Inspect
 and then remove the generated screenshots/report; they do not belong in Git.
 This checkpoint does not replace later full interaction, package, or performance
 certification.
+
+## Interaction checkpoint
+
+After building the application, run the Task 4 checkpoint:
+
+```sh
+bun scripts/react-flow-migration/interaction-browser.ts \
+  /absolute/path/to/playwright/index.mjs \
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
+  /private/tmp/hli-rf13-interaction-evidence
+```
+
+The default run checks 1440x900 and 390x844 sequentially, with a fresh database
+for each viewport. An optional final `1440` or `390` argument narrows a diagnostic
+run. The runner uses the same isolated runtime and removes each database on exit.
+Remove the output directory after inspecting the synthetic screenshots and reports.
+
+The scenarios exercise actual React Flow instances, warm-surface retention and
+eviction, Systems round trips, mouse/touch/keyboard input, snapping, undo/redo,
+zoom limits, port remeasurement, cable routing, parked updates, metadata saves,
+failed commands, engine retry, interrupted activation, and unsupported browsers.
+The report separates HTTP mutation calls from decoded worker operations. It
+compares persisted assignments, placements, items, and cable endpoints. Only
+viewport preference writes and read-only metadata POST queries are permitted
+during warm navigation. Cable geometry checks use the outward handle boundary,
+which is the application's actual route anchor, with three CSS pixels of tolerance.
+
+Worker instrumentation copies request bytes before transferring them and exists
+only in the browser harness. The parked-update probe sends the real binary engine
+protocol through the scoped command endpoint. It does not inject an artificial SSE
+event or change application state through test-only production hooks.
+
+Every failed assertion fails the command. The parked-update probe can record a
+failure and reload its synthetic session to check later scenarios; that recovery
+does not convert the report to a pass. Both viewport failures are collected before
+the runner exits unsuccessfully. These functional results do not replace Task 6
+performance measurements.
+
+### Open Task 4 finding
+
+The December 6 checkpoint fails parked-canvas external-update reactivation at
+both viewport sizes. The scoped engine command persists the move, but the warm
+surface retains its previous position. Separate `forWorkspace` calls create
+different stores with independent commit listeners, while `EngineSseHub` binds
+each subscription to one store instance. A synthetic direct-store probe confirms
+one writer event and zero events on the other same-scope subscriber. These
+backend paths are unchanged from the v12 baseline. Keep the browser assertion
+strict until the synchronization repair passes; this checkpoint is not release
+certification.

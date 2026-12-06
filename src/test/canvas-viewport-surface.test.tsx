@@ -35,7 +35,10 @@ function renderSurface(active: boolean, hasPlacements = true) {
     hasPlacements={hasPlacements}
     nodes={[]}
     edges={[]}
-    flowEvents={{ onPaneClick: vi.fn(), onMoveStart: vi.fn() }}
+    flowEvents={{
+      onPaneClick: vi.fn(), onMoveStart: vi.fn(), onNodesChange: vi.fn(), onNodeDragStop: vi.fn(),
+      onPointerDownCapture: vi.fn(), onTouchStartCapture: vi.fn(), onEdgeClick: vi.fn(),
+    }}
     nodeDragThreshold={4}
     snapItemsToGrid={false}
     initialViewport={null}
@@ -63,9 +66,12 @@ describe('CanvasViewportSurface', () => {
       panOnDrag: false,
       zoomOnScroll: false,
       zoomOnPinch: false,
+      nodesFocusable: false,
+      edgesFocusable: false,
+      elementsSelectable: false,
     })
-    expect(flowProps.current.onPaneClick).toBeUndefined()
-    expect(flowProps.current.onMoveStart).toBeUndefined()
+    for (const event of ['onPaneClick', 'onMoveStart', 'onNodesChange', 'onNodeDragStop', 'onMoveEnd',
+      'onPointerDownCapture', 'onTouchStartCapture', 'onEdgeClick']) expect(flowProps.current[event]).toBeUndefined()
   })
 
   it('renders one active chrome set and preserves custom flow events while active', () => {

@@ -26,6 +26,7 @@ export async function seedFixture(root: string, scale: FixtureScale | 'interacti
       id: migration.id, sha256: migration.sha256,
       sql: await readFile(join(repositoryRoot, 'server/persistence/core/migrations/generated', migration.file), 'utf8'),
     }))), { applicationVersion: version })
+    store.updateRegistrySettings({ mode: 'disabled', automaticContributions: false, automaticSafeUpdates: false, defaultInventorySource: 'manual' })
     const workbook = store.createProject({ name: 'Synthetic migration lab', includesGlobalInventory: true })
     const projectId = workbook.project.id
     store.updateWorkspaceMetadata(projectId, workbook.defaultWorkspaceId, { name: 'Canvas A' })
@@ -42,7 +43,7 @@ export async function seedFixture(root: string, scale: FixtureScale | 'interacti
       sourceToRuntime.set(item.key!, inserted.key)
       for (const port of item.ports ?? []) {
         const matches = (inserted.ports ?? []).filter(candidate => candidate.kind === port.kind
-          && candidate.type === port.type && candidate.slotNumber === port.slotNumber)
+          && candidate.type === port.type && (port.key ? candidate.key === port.key : candidate.slotNumber === port.slotNumber))
         if (matches.length !== 1) throw new Error(`Ambiguous synthetic port: ${item.type}/${port.type}/${port.slotNumber}`)
         portIds.set(`${item.key}/${port.id}`, matches[0].id)
       }

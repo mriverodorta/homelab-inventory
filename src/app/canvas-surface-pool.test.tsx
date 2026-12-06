@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { render, screen } from '@testing-library/react'
-import { Profiler, StrictMode, useEffect, type ComponentType } from 'react'
+import { Profiler, StrictMode, useEffect, useRef, type ComponentType } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { CanvasSurfacePool } from '@/app/canvas-surface-pool'
 import type { WorkbenchCanvasProps } from '@/components/workbench-canvas-contract'
@@ -27,6 +27,54 @@ function canvasProps(runtimeKey: string): WorkbenchCanvasProps {
 }
 
 describe('CanvasSurfacePool', () => {
+  it('preserves controller ownership through A/B/C, Systems, busy activation, and D eviction', () => {
+    const mounts = new Map<string, number>()
+    const lateRegistrations = new Map<string, WorkbenchCanvasProps['onViewportReady']>()
+    const props = new Map(['A', 'B', 'C', 'D'].map(key => [key, canvasProps(key)]))
+    const TestCanvas: ComponentType<WorkbenchCanvasProps> = ({ runtimeKey, onViewportReady, interactionEnabled }) => {
+      const controller = useRef({ runtimeKey })
+      useEffect(() => {
+        mounts.set(runtimeKey!, (mounts.get(runtimeKey!) ?? 0) + 1)
+        lateRegistrations.set(runtimeKey!, onViewportReady)
+      }, [onViewportReady, runtimeKey])
+      useEffect(() => { if (interactionEnabled) onViewportReady(controller.current as never) }, [interactionEnabled, onViewportReady])
+      return <button data-testid={`focus-${runtimeKey}`}>Focus {runtimeKey}</button>
+    }
+    const element = (key: string | null, retained: string[], ready = true) => <StrictMode><CanvasSurfacePool
+      activeRuntimeKey={key} activeReady={ready} retainedRuntimeKeys={retained}
+      canvas={props.get(key ?? 'A')!} renderCanvas={TestCanvas}
+    /></StrictMode>
+    const view = render(element('A', ['A']))
+    view.rerender(element('B', ['A', 'B']))
+    view.rerender(element('C', ['A', 'B', 'C']))
+    const warmedMounts = new Map(mounts)
+    const originalA = vi.mocked(props.get('A')!.onViewportReady).mock.lastCall![0]
+    for (const key of ['A', 'B', 'C', null, 'A']) {
+      view.rerender(element(key, ['A', 'B', 'C']))
+      const visible = view.container.querySelectorAll('[data-canvas-runtime-surface][aria-hidden="false"]')
+      expect(visible.length).toBe(key === null ? 0 : 1)
+      if (key) expect(visible[0]).toHaveAttribute('data-canvas-runtime-surface', key)
+      for (const hidden of view.container.querySelectorAll('[aria-hidden="true"]')) expect(hidden).toHaveAttribute('inert')
+    }
+    expect(mounts).toEqual(warmedMounts)
+    expect(vi.mocked(props.get('A')!.onViewportReady).mock.lastCall![0]).toBe(originalA)
+    screen.getByTestId('focus-A').focus()
+    view.rerender(element('B', ['A', 'B', 'C'], false))
+    expect(document.activeElement).not.toBe(screen.getByTestId('focus-A'))
+    expect(view.container.querySelectorAll('[aria-hidden="false"]')).toHaveLength(0)
+    view.rerender(element('B', ['A', 'B', 'C']))
+    const bCalls = vi.mocked(props.get('B')!.onViewportReady).mock.calls.length
+    lateRegistrations.get('A')!({ runtimeKey: 'late-A' } as never)
+    expect(props.get('B')!.onViewportReady).toHaveBeenCalledTimes(bCalls)
+    view.rerender(element('D', ['B', 'C', 'D']))
+    expect(screen.queryByTestId('canvas-runtime-surface-A')).not.toBeInTheDocument()
+    expect(view.container.querySelectorAll('[data-canvas-runtime-surface]')).toHaveLength(3)
+    view.rerender(element('A', ['C', 'D', 'A']))
+    expect(vi.mocked(props.get('A')!.onViewportReady).mock.lastCall![0]).not.toBe(originalA)
+    view.unmount()
+    expect(view.container.querySelectorAll('[data-canvas-runtime-surface]')).toHaveLength(0)
+  })
+
   it('does not commit a continuously parked Canvas during active-only updates', () => {
     const renders = new Map<string, number>()
     const commits = new Map<string, number>()
