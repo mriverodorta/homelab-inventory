@@ -906,7 +906,9 @@ const RELEASE_0_17_3_DETAILS: UnreleasedReleaseNotes = {
 
 export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   highlights: [],
-  fixes: [],
+  fixes: [
+    'Update glob matching to minimatch 11.0.10 to prevent malicious prototype-key options from changing later cached matching decisions (CVE-2026-141514).',
+  ],
   notes: [],
 }
 

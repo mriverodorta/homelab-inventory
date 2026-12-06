@@ -23,7 +23,27 @@ test('Casbin minimatch rejects incomplete globstar-parent expansion', () => {
 })
 
 test('Casbin resolves the reviewed minimatch security patch', () => {
-  expect(casbinRequire('minimatch/package.json').version).toBe('11.0.8')
+  expect(casbinRequire('minimatch/package.json').version).toBe('11.0.10')
+})
+
+test('prototype keys cannot poison default matcher cache entries (CVE-2026-141514)', () => {
+  const pattern = '/cache-isolation/inventory/*.json'
+  const upperCasePath = '/CACHE-ISOLATION/INVENTORY/SERVER.JSON'
+  const options = JSON.parse('{"__proto__":{"nocase":true}}')
+  const originalPrototype = Object.getPrototypeOf(options)
+  const originalNocase = Object.getOwnPropertyDescriptor(Object.prototype, 'nocase')
+
+  // Seed the shared cache before any default-options call uses this pattern.
+  minimatch(upperCasePath, pattern, options)
+  expect(minimatch(upperCasePath, pattern)).toBe(false)
+  expect(minimatch(upperCasePath, pattern, {})).toBe(false)
+  expect(minimatch('/cache-isolation/inventory/server.json', pattern)).toBe(true)
+  expect(minimatch(upperCasePath, pattern, { nocase: true })).toBe(true)
+  expect(minimatch(upperCasePath, pattern)).toBe(false)
+  expect(minimatch('/CONTROL/FILE.JSON', '/control/*.json')).toBe(false)
+  expect(Object.getPrototypeOf(options)).toBe(originalPrototype)
+  expect(Object.getOwnPropertyDescriptor(Object.prototype, 'nocase')).toEqual(originalNocase)
+  expect(Object.hasOwn(options, '__proto__')).toBe(true)
 })
 
 test('escaped literals cannot become negated patterns or comments (CVE-2026-140006)', () => {
