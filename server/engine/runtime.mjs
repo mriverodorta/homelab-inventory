@@ -35,7 +35,8 @@ export class ServerEngineRuntime {
       ? null
       : store.getEngineSnapshot()
     const canonicalRevision = snapshot?.revision ?? store.getEngineRevision()
-    if (existing?.revision === canonicalRevision) return existing
+    const database = store.core?.database
+    if (existing?.revision === canonicalRevision && existing.database === database) return existing
 
     if (existing) {
       this.runtime.destroy(existing.handle)
@@ -46,6 +47,7 @@ export class ServerEngineRuntime {
     const entry = {
       handle: this.runtime.create(encodeEngineSnapshot(canonicalSnapshot)),
       revision: canonicalSnapshot.revision,
+      database,
     }
     this.handles.set(store, entry)
     return entry

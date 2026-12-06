@@ -111,7 +111,13 @@ function projectWithoutInventoryItems(project: ProjectState) {
 }
 
 function projectWithoutPlacements(project: ProjectState) {
-  return { ...project, revision: 0, placements: [] }
+  return {
+    ...project,
+    revision: 0,
+    placements: [],
+    // Moving an item touches this timestamp; it is not a separate history change.
+    metadata: { ...project.metadata, updatedAt: '' },
+  }
 }
 
 export function placementsOnlyChanged(current: ProjectState, target: ProjectState) {

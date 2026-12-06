@@ -212,6 +212,7 @@ describe('useProjectHistory inventory metadata', () => {
     const current = {
       ...previous,
       revision: 7,
+      metadata: { ...previous.metadata, updatedAt: '2026-12-06T12:00:00.000Z' },
       placements: [{ serverId: 'server:1', x: 48, y: 48 }],
     }
     const projectRef = { current }

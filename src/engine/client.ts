@@ -326,7 +326,7 @@ export class DomainEngineClient {
 
     const committedRevision = response.result.payload.revision
     const currentRevision = this.currentState.revision
-    if (currentRevision === committedRevision) {
+    if (currentRevision !== null && currentRevision >= committedRevision) {
       return { kind: 'acknowledged' as const, response }
     }
     if (

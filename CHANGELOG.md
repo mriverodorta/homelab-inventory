@@ -8,6 +8,8 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ### Fixed
 
+- Deliver scoped canvas commits to the correct SSE subscribers and refresh parked canvases after missed patches or canonical saves. Preserve store subscriptions across restore while replacing stale engine handles. Ignore delayed older patches, reject reloads from a previous canvas, and retain movement Undo/Redo without falling back to full workspace saves.
+
 - Preserve canvas and shared-viewer framing, light colors, cursor behavior, and layer order during the React Flow 13 migration. Cancel delayed selection centering when a canvas is parked, unmounted, or interrupted by a user pan, and measure nodes only within their owning canvas.
 
 - Measure canvas handle changes when React Flow retains its node and lookup references. Subscribe only to the nodes store while active, coalesce notifications into one animation frame, and preserve equivalent geometry without unnecessary state updates.

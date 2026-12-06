@@ -8,10 +8,29 @@ export async function runCanvasScenarios(page, fixture) {
   assert.equal(new URL(origin).hostname, '127.0.0.1')
   const [a, b, c, d] = fixture.canvases
   const workerCommands = []
+  const engineTrace = []
+  page.__engineTrace = engineTrace
+  const trace = value => { engineTrace.push(value); if (engineTrace.length > 100) engineTrace.shift() }
   await page.exposeBinding('__recordCanvasCommand', (_source, bytes) => {
-    workerCommands.push(decodeEngineRequest(Uint8Array.from(bytes)).operation.kind)
+    const request = decodeEngineRequest(Uint8Array.from(bytes))
+    workerCommands.push(request.operation.kind)
+    trace({ phase: 'worker', id: request.request_id, base: request.base_revision, kind: request.operation.kind })
+  })
+  await page.exposeBinding('__recordCanvasEvent', (_source, url, kind, data) => {
+    const payload = JSON.parse(data)
+    const response = kind === 'project-patch' ? decodeEngineResponse(Buffer.from(payload.payload, 'base64')) : null
+    trace({ phase: 'sse', scope: new URL(url).search, kind, id: response?.request_id,
+      base: response?.base_revision ?? payload.baseRevision, revision: response?.result.payload?.revision ?? payload.revision })
   })
   await page.addInitScript(() => {
+    const listen = EventSource.prototype.addEventListener
+    EventSource.prototype.addEventListener = function (kind, callback, options) {
+      if (!['project-patch', 'project-invalidated'].includes(kind)) return listen.call(this, kind, callback, options)
+      return listen.call(this, kind, event => {
+        void window.__recordCanvasEvent(this.url, kind, event.data)
+        callback.call(this, event)
+      }, options)
+    }
     if (sessionStorage.getItem('synthetic-no-worker') === 'true') {
       Object.defineProperty(window, 'Worker', { value: undefined, configurable: true })
       return
@@ -59,7 +78,11 @@ export async function runCanvasScenarios(page, fixture) {
     if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method())) return
     const url = new URL(request.url())
     let kind = null
-    if (url.pathname === '/api/engine/commands') kind = decodeEngineRequest(request.postDataBuffer()).operation.kind
+    if (url.pathname === '/api/engine/commands') {
+      const decoded = decodeEngineRequest(request.postDataBuffer())
+      kind = decoded.operation.kind
+      trace({ phase: 'http', scope: url.search, id: decoded.request_id, base: decoded.base_revision, kind })
+    } else trace({ phase: 'http', path: url.pathname, method: request.method() })
     mutations.push({ method: request.method(), path: url.pathname + url.search, kind })
   })
   const mark = name => {
@@ -67,6 +90,7 @@ export async function runCanvasScenarios(page, fixture) {
     stageStarted = performance.now()
     results.push(result)
     console.log(JSON.stringify({ name, mutationCalls: result.mutationCalls.length, workerCommands: result.workerCommands.length }))
+    engineTrace.splice(0)
   }
   const closeInspector = async () => {
     const close = page.getByRole('button', { name: 'Close inspector', exact: true })
@@ -278,47 +302,49 @@ export async function runCanvasScenarios(page, fixture) {
     if (!response.ok) throw new Error(`Synthetic mutation failed ${response.status}: ${JSON.stringify(value)}`)
     return value
   }, { path, method, body })
-  await switchCanvas(page, b, fixture)
-  await page.waitForTimeout(700)
-  const bBeforeHidden = topology(await read(b))
-  const hiddenA = await read(a)
-  const movedA = { ...hiddenA, placements: hiddenA.placements.map(p => p.serverId === hostKey ? { ...p, x: p.x + 24 } : p) }
-  const previous = hiddenA.placements.find(p => p.serverId === hostKey)
-  const [item_type, itemId] = hostKey.split(':')
-  const item = { item_type, id: Number(itemId) }
-  const requestBytes = encodeEngineRequest({
-    protocol_version: 1, request_id: 10001, base_revision: hiddenA.revision,
-    operation: { kind: 'update-placements', payload: { changes: [{
-      previous: { item, x: previous.x, y: previous.y },
-      next: { item, x: previous.x + 24, y: previous.y },
-    }] } },
-  })
-  const responseBytes = await page.evaluate(async ({ path, bytes }) => {
-    const response = await fetch(path, {
-      method: 'POST', headers: { 'Content-Type': 'application/vnd.homelab-engine+msgpack' },
-      body: Uint8Array.from(bytes),
+  for (const [index, mode] of ['engine', 'engine', 'canonical'].entries()) {
+    await switchCanvas(page, b, fixture)
+    await page.waitForTimeout(700)
+    const bBeforeHidden = topology(await read(b))
+    const hiddenA = await read(a)
+    const movedA = { ...hiddenA, placements: hiddenA.placements.map(p => p.serverId === hostKey ? { ...p, x: p.x + 24 } : p) }
+    const previous = hiddenA.placements.find(p => p.serverId === hostKey)
+    const [item_type, itemId] = hostKey.split(':')
+    const item = { item_type, id: Number(itemId) }
+    const requestBytes = encodeEngineRequest({
+      protocol_version: 1, request_id: 10001 + index, base_revision: hiddenA.revision,
+      operation: { kind: 'update-placements', payload: { changes: [{
+        previous: { item, x: previous.x, y: previous.y },
+        next: { item, x: previous.x + 24, y: previous.y },
+      }] } },
     })
-    if (!response.ok) throw new Error(`Synthetic engine mutation failed: ${response.status}`)
-    return Array.from(new Uint8Array(await response.arrayBuffer()))
-  }, { path: `/api/engine/commands?projectId=${fixture.projectId}&workspaceId=${a.id}`, bytes: Array.from(requestBytes) })
-  const committed = decodeEngineResponse(Uint8Array.from(responseBytes))
-  assert.equal(committed.result.kind, 'patch')
-  assert.equal(committed.result.payload.revision, hiddenA.revision + 1)
-  await page.waitForTimeout(500)
-  assert.deepEqual(topology(await read(b)), bBeforeHidden)
-  await switchCanvas(page, a, fixture, true)
-  await settleCanvas(page, a, fixture.nodeCount, fixture.cableCount)
-  assert.deepEqual((await read(a)).placements, movedA.placements)
-  await page.waitForTimeout(1000)
-  const expectedX = movedA.placements.find(p => p.serverId === hostKey).x
-  const actualX = await host().evaluate(el => new DOMMatrixReadOnly(el.style.transform).e)
-  mark('hidden-topology-reactivation')
-  if (actualX !== expectedX) {
-    Object.assign(results.at(-1), { passed: false, failure: 'Parked canvas retains a stale placement after an external engine patch.', expectedX, actualX })
-    // Recover only this synthetic test session so later checks still run. The report remains failed.
-    await page.reload()
+    if (mode === 'canonical') {
+      await api(`/api/projects/${fixture.projectId}/workspaces/${a.id}`, 'PUT', movedA)
+    } else {
+      const responseBytes = await page.evaluate(async ({ path, bytes }) => {
+        const response = await fetch(path, {
+          method: 'POST', headers: { 'Content-Type': 'application/vnd.homelab-engine+msgpack' },
+          body: Uint8Array.from(bytes),
+        })
+        if (!response.ok) throw new Error(`Synthetic engine mutation failed: ${response.status}`)
+        return Array.from(new Uint8Array(await response.arrayBuffer()))
+      }, { path: `/api/engine/commands?projectId=${fixture.projectId}&workspaceId=${a.id}`, bytes: Array.from(requestBytes) })
+      const committed = decodeEngineResponse(Uint8Array.from(responseBytes))
+      assert.equal(committed.result.kind, 'patch')
+      assert.equal(committed.result.payload.revision, hiddenA.revision + 1)
+    }
+    await page.waitForTimeout(500)
+    assert.deepEqual(topology(await read(b)), bBeforeHidden)
+    await switchCanvas(page, a, fixture, true)
     await settleCanvas(page, a, fixture.nodeCount, fixture.cableCount)
-    await page.waitForTimeout(1000)
+    assert.deepEqual((await read(a)).placements, movedA.placements)
+    const expectedX = movedA.placements.find(p => p.serverId === hostKey).x
+    await wait(async () => await host().evaluate(el => new DOMMatrixReadOnly(el.style.transform).e) === expectedX)
+    const actualX = await host().evaluate(el => new DOMMatrixReadOnly(el.style.transform).e)
+    assert.equal(actualX, expectedX)
+    assert.deepEqual((await read(a)).assignments, hiddenA.assignments)
+    assert.deepEqual((await read(a)).connections, hiddenA.connections)
+    mark(`hidden-topology-reactivation-${mode}-${index + 1}`)
   }
 
   await page.waitForTimeout(800)

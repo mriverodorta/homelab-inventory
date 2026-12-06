@@ -55,6 +55,15 @@ export function useProjectHydration({
   queryKey,
 }: ProjectHydrationOptions) {
   const handledSyncSequenceRef = useRef(0)
+  const handledContextRef = useRef('')
+  const pendingReloadRef = useRef<{ runtimeKey: string | null } | null>(null)
+  const activeEngineRef = useRef(domainEngine)
+  activeEngineRef.current = domainEngine
+  const mountedRef = useRef(false)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => { mountedRef.current = false }
+  }, [])
   const callbacksRef = useRef({
     clearPendingConnection,
     clearNetworkTrace,
@@ -109,11 +118,18 @@ export function useProjectHydration({
     const event = domainEngine.syncEvent
     if (!domainEngine.enabled || !event || !hasHydratedProjectRef.current) return
     if (event.runtimeKey !== domainEngine.runtimeKey) return
+    if (event.kind === 'patch' && !event.external) return
+    const context = `${domainEngine.runtimeKey}:${domainEngine.session}`
+    if (handledContextRef.current !== context) {
+      handledContextRef.current = context
+      handledSyncSequenceRef.current = 0
+    }
     if (event.sequence <= handledSyncSequenceRef.current) return
     handledSyncSequenceRef.current = event.sequence
 
-    if (event.kind === 'patch') {
-      if (!event.external || !projectRef.current) return
+    if (event.kind === 'patch' && pendingReloadRef.current?.runtimeKey !== domainEngine.runtimeKey) {
+      if (!projectRef.current || event.response.result.kind !== 'patch') return
+      if ((projectRef.current.revision ?? 0) >= event.response.result.payload.revision) return
       const nextProject = applyEngineResponsePatch(projectRef.current, event.response)
       projectRef.current = nextProject
       lastPersistedProjectRef.current = nextProject
@@ -125,8 +141,18 @@ export function useProjectHydration({
       return
     }
 
+    const runtimeKey = domainEngine.runtimeKey
+    const session = domainEngine.session
+    const pendingReload = { runtimeKey }
+    pendingReloadRef.current = pendingReload
+    const isCurrent = () => mountedRef.current
+      && activeEngineRef.current.enabled
+      && activeEngineRef.current.runtimeKey === runtimeKey
+      && activeEngineRef.current.session === session
+      && handledSyncSequenceRef.current === event.sequence
     void callbacksRef.current.reloadProject()
       .then(async (canonicalProject) => {
+        if (!isCurrent()) return
         const activeProject = projectRef.current
         const canonicalRevision = canonicalProject.revision
         const activeRevision = activeProject?.revision
@@ -139,13 +165,18 @@ export function useProjectHydration({
         await callbacksRef.current.applyInventorySnapshot(canonicalProject)
       })
       .catch((error) => {
+        if (!isCurrent()) return
         setPersistenceWarning(
           error instanceof Error ? error.message : 'Canonical project reload failed.',
         )
       })
+      .finally(() => {
+        if (pendingReloadRef.current === pendingReload) pendingReloadRef.current = null
+      })
   }, [
     domainEngine.enabled,
     domainEngine.runtimeKey,
+    domainEngine.session,
     domainEngine.syncEvent,
     hasHydratedProjectRef,
     inventoryMetadataHistoryRef,

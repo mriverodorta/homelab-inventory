@@ -31,6 +31,7 @@ export type CanvasEngineRuntime = WorkspaceRuntimeRecord & {
   eventSource: EventSource | null
   unsubscribe: (() => void) | null
   dirty: boolean
+  canonicalReloadPending: boolean
   starting: boolean
   lifecycleBusy: boolean
   externalBusy: boolean
@@ -179,6 +180,8 @@ export class CanvasRuntimeManager {
         .catch(() => {})
     } else if (created || entry.state.phase === 'idle' || entry.state.phase === 'failed') {
       this.start(entry)
+    } else if (entry.canonicalReloadPending) {
+      this.emitSyncEvent(entry, { kind: 'invalidation' })
     }
   }
 
@@ -240,6 +243,7 @@ export class CanvasRuntimeManager {
       eventSource: null,
       unsubscribe: null,
       dirty: false,
+      canonicalReloadPending: false,
       busy: true,
       starting: false,
       lifecycleBusy: true,
@@ -288,6 +292,7 @@ export class CanvasRuntimeManager {
       void this.applyPatchEvent(entry, (event as MessageEvent<string>).data)
     })
     source.addEventListener('project-invalidated', (event) => {
+      if (this.disposed || this.cache.get(entry.key) !== entry) return
       const data = (event as MessageEvent<string>).data
       const invalidatedRevision = (() => {
         try {
@@ -315,18 +320,24 @@ export class CanvasRuntimeManager {
   }
 
   private async applyPatchEvent(entry: CanvasEngineRuntime, data: string) {
+    if (this.disposed || this.cache.get(entry.key) !== entry) return
     try {
       const message = JSON.parse(data) as { payload: string }
       const bytes = decodeBase64(message.payload)
       const response = decodeEngineResponse(bytes)
       const beforeRevision = entry.client.status().revision
       const result = await entry.client.applyCommittedResponse(bytes)
+      if (result.kind === 'rebuilt') {
+        this.emitSyncEvent(entry, { kind: 'invalidation' })
+        return
+      }
       this.emitSyncEvent(entry, {
         kind: 'patch',
         external: result.kind === 'applied' && response.base_revision === beforeRevision,
         response,
       })
     } catch {
+      if (this.disposed || this.cache.get(entry.key) !== entry) return
       if (this.activeKey === entry.key) {
         await entry.client.rebuild('A committed project event could not be decoded.').catch(() => {})
         this.emitSyncEvent(entry, { kind: 'invalidation' })
@@ -342,6 +353,8 @@ export class CanvasRuntimeManager {
       | { kind: 'patch'; external: boolean; response: EngineResponse }
       | { kind: 'invalidation' },
   ) {
+    if (this.disposed || this.cache.get(entry.key) !== entry) return
+    if (event.kind === 'invalidation') entry.canonicalReloadPending = this.activeKey !== entry.key
     this.sequence += 1
     const syncEvent = {
       ...event,

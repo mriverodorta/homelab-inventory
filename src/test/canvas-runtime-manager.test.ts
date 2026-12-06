@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { encodeEngineResponse } from '../../shared/engine/protocol.mjs'
 import { CanvasRuntimeManager } from '@/engine/canvas-runtime-manager'
 import type { DomainEngineClient } from '@/engine/client'
 import type { CanvasRuntimeScope } from '@/engine/runtime-scope'
@@ -37,8 +38,10 @@ function stubClient(revision: number) {
 
 function fixture({
   onRuntimeDisposed,
+  onSyncEvent,
 }: {
   onRuntimeDisposed?: ConstructorParameters<typeof CanvasRuntimeManager>[0]['onRuntimeDisposed']
+  onSyncEvent?: ConstructorParameters<typeof CanvasRuntimeManager>[0]['onSyncEvent']
 } = {}) {
   const clients = new Map<number, ReturnType<typeof stubClient>>()
   const sources = new Map<string, { addEventListener: ReturnType<typeof vi.fn>; close: ReturnType<typeof vi.fn> }>()
@@ -55,11 +58,75 @@ function fixture({
       return source as unknown as EventSource
     },
     onRuntimeDisposed,
+    onSyncEvent,
   })
   return { clients, manager, sources }
 }
 
 describe('CanvasRuntimeManager', () => {
+  it('ignores an asynchronous patch result after its runtime is evicted and recreated', async () => {
+    const onSyncEvent = vi.fn()
+    const { clients, sources, manager } = fixture({ onSyncEvent })
+    manager.activate(scope(2))
+    await vi.waitFor(() => expect(sources.size).toBe(1))
+    let finish!: (value: never) => void
+    const client = clients.get(2)!
+    vi.mocked(client.applyCommittedResponse).mockImplementation(() => new Promise(resolve => { finish = resolve }))
+    const source = sources.get('/api/engine/events?projectId=1&workspaceId=2')!
+    const patch = source.addEventListener.mock.calls.find(([kind]) => kind === 'project-patch')![1]
+    const bytes = encodeEngineResponse({ protocol_version: 1, request_id: 91, base_revision: 2,
+      result: { kind: 'patch', payload: { revision: 3,
+        forward: { kind: 'patch-placements', payload: { upsert: [], remove_items: [] } },
+        inverse: { kind: 'patch-placements', payload: { upsert: [], remove_items: [] } },
+      } },
+    })
+    patch({ data: JSON.stringify({ payload: Buffer.from(bytes).toString('base64') }) })
+    manager.remove(scope(2))
+    manager.activate(scope(2))
+    finish({ kind: 'rebuilt' } as never)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(source.close).toHaveBeenCalledOnce()
+    expect(onSyncEvent).not.toHaveBeenCalled()
+    expect(manager.snapshot().syncEvent).toBeNull()
+    expect(manager.snapshot().client === client).toBe(false)
+    manager.dispose()
+  })
+
+  for (const parked of [false, true]) {
+    it(`reloads the canonical projection after a missed patch rebuild (parked: ${parked})`, async () => {
+      const onSyncEvent = vi.fn()
+      const { clients, sources, manager } = fixture({ onSyncEvent })
+      manager.activate(scope(2))
+      await vi.waitFor(() => expect(sources.size).toBe(1))
+      if (parked) manager.activate(scope(3))
+      vi.mocked(clients.get(2)!.applyCommittedResponse).mockResolvedValue({ kind: 'rebuilt' } as never)
+      const patch = sources.get('/api/engine/events?projectId=1&workspaceId=2')!.addEventListener.mock.calls
+        .find(([kind]) => kind === 'project-patch')![1]
+      const bytes = encodeEngineResponse({ protocol_version: 1, request_id: 91, base_revision: 10,
+        result: { kind: 'patch', payload: { revision: 11,
+          forward: { kind: 'patch-placements', payload: { upsert: [], remove_items: [] } },
+          inverse: { kind: 'patch-placements', payload: { upsert: [], remove_items: [] } },
+        } },
+      })
+      patch({ data: JSON.stringify({ payload: Buffer.from(bytes).toString('base64') }) })
+      await vi.waitFor(() => expect(onSyncEvent).toHaveBeenCalledWith(scope(2), expect.objectContaining({ kind: 'invalidation' })))
+      if (parked) {
+        expect(manager.snapshot().runtimeKey).toBe('account%3A1:1:3:canvas')
+        expect(clients.get(3)!.rebuild).not.toHaveBeenCalled()
+        const previousSequence = onSyncEvent.mock.calls.at(-1)![1].sequence
+        manager.activate(scope(2))
+        expect(manager.snapshot().syncEvent).toMatchObject({ kind: 'invalidation', runtimeKey: 'account%3A1:1:2:canvas' })
+        expect(manager.snapshot().syncEvent!.sequence).toBeGreaterThan(previousSequence)
+        expect(clients.get(2)!.rebuild).not.toHaveBeenCalled()
+        const count = onSyncEvent.mock.calls.length
+        manager.activate(scope(3))
+        manager.activate(scope(2))
+        expect(onSyncEvent).toHaveBeenCalledTimes(count)
+      }
+      manager.dispose()
+    })
+  }
+
   it('marks a parked canvas dirty without rebuilding the active canvas and refreshes it once on return', async () => {
     const { clients, sources, manager } = fixture()
     manager.activate(scope(2))

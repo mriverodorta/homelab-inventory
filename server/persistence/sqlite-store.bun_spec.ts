@@ -127,6 +127,69 @@ async function catalogTemplate(
 }
 
 describe('SQLite Homelab Inventory store facade', () => {
+  test('rebinds retained scoped repositories after restore and clears all scoped subscriptions on close', async () => {
+    const store = await fixtureStore()
+    try {
+      const canvas = store.createWorkspace(store.projectId, { type: 'canvas', name: 'Synthetic restore canvas', iconKey: 'network', colorKey: 'blue' })
+        .workspaces.find(workspace => workspace.name === 'Synthetic restore canvas')!
+      const scoped = store.forWorkspace(store.projectId, canvas.id)
+      const events: unknown[] = []
+      const unsubscribe = scoped.subscribeToProjectCommits(event => events.push(event))
+      const oldDatabase = store.core.database
+      const snapshot = await store.snapshotStores()
+      await store.replaceStoresAtomically(snapshot)
+      expect(store.core.database === oldDatabase).toBe(false)
+      expect(scoped.context.sqlite === store.core.database).toBe(true)
+      expect(store.forWorkspace(store.projectId, canvas.id) === scoped).toBe(true)
+      expect(scoped.projects.getWorkbook(store.projectId).workspaces.some(workspace => workspace.id === canvas.id)).toBe(true)
+      store.setWorkspace(store.projectId, canvas.id, scoped.getProject())
+      expect(events).toHaveLength(1)
+      store.close()
+      expect(unsubscribe()).toBe(false)
+      expect(store.core.closed).toBe(true)
+    } finally { store.close() }
+  })
+
+  test('shares scoped commit subscriptions across requests without crossing canvas or database boundaries', async () => {
+    const store = await fixtureStore()
+    const isolated = await fixtureStore()
+    try {
+      const canvas = store.createWorkspace(store.projectId, { type: 'canvas', name: 'Synthetic second canvas', iconKey: 'network', colorKey: 'blue' })
+        .workspaces.find(workspace => workspace.name === 'Synthetic second canvas')!
+      const reader = store.forWorkspace(store.projectId, canvas.id)
+      const writer = store.forWorkspace(store.projectId, canvas.id)
+      expect(writer === reader).toBe(true)
+      expect(reader.forWorkspace(store.projectId, store.workspaceId) === store).toBe(true)
+      const own: unknown[] = [], other: unknown[] = [], separate: unknown[] = []
+      const unsubscribe = reader.subscribeToProjectCommits(event => own.push(event))
+      store.subscribeToProjectCommits(event => other.push(event))
+      isolated.subscribeToProjectCommits(event => separate.push(event))
+      const current = reader.getProject()
+      store.setWorkspace(store.projectId, canvas.id, current)
+      expect(own).toHaveLength(1)
+      expect(own[0]).toMatchObject({ type: 'canonical-invalidated', baseRevision: current.revision, revision: current.revision! + 1 })
+      await expect(writer.applyEnginePatch({
+        baseRevision: current.revision!, patchSet: { revision: current.revision! + 1, forward: { kind: 'set-project-name', payload: { name: 'Stale' } } },
+        responseBytes: new Uint8Array([1]),
+      })).rejects.toThrow('stale')
+      expect(own).toHaveLength(1)
+      const revision = writer.getEngineRevision()
+      await writer.applyEnginePatch({
+        baseRevision: revision, patchSet: { revision: revision + 1, forward: { kind: 'patch-placements', payload: { upsert: [], remove_items: [] } } },
+        responseBytes: new Uint8Array([1, 2]),
+      })
+      expect(own).toHaveLength(2)
+      expect(own[1]).toMatchObject({ type: 'project-commit', baseRevision: revision, revision: revision + 1 })
+      expect(other).toEqual([])
+      expect(separate).toEqual([])
+      unsubscribe()
+      store.setWorkspace(store.projectId, canvas.id, reader.getProject())
+      expect(own).toHaveLength(2)
+      store.archiveWorkspace(store.projectId, canvas.id)
+      expect(() => store.forWorkspace(store.projectId, canvas.id)).toThrow('was not found')
+    } finally { store.close(); isolated.close() }
+  })
+
   test('persists Custom PC motherboard resources and isolates different boards per canvas', async () => {
     const store = await emptyFixtureStore()
     try {

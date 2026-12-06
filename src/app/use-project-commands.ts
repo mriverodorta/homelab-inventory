@@ -79,6 +79,12 @@ export function useProjectCommands({
   setValidationMessage,
 }: ProjectCommandsOptions) {
   const projectNameTimerRef = useRef<number | null>(null)
+  const activeEngineRef = useRef(domainEngine)
+  activeEngineRef.current = domainEngine
+  const mountedRef = useRef(false)
+  const isCurrentRuntime = () => mountedRef.current
+    && activeEngineRef.current.runtimeKey === domainEngine.runtimeKey
+    && activeEngineRef.current.session === domainEngine.session
 
   async function reloadCurrentProject() {
     const current = projectRef.current
@@ -89,9 +95,13 @@ export function useProjectCommands({
       : loadProject()
   }
 
-  useEffect(() => () => {
-    if (projectNameTimerRef.current !== null) {
-      window.clearTimeout(projectNameTimerRef.current)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      if (projectNameTimerRef.current !== null) {
+        window.clearTimeout(projectNameTimerRef.current)
+      }
     }
   }, [])
 
@@ -272,6 +282,7 @@ export function useProjectCommands({
       }
     }
 
+    if (!isCurrentRuntime()) return synchronizedProject
     resetPendingSaves()
     projectRef.current = synchronizedProject
     lastPersistedProjectRef.current = synchronizedProject
@@ -474,12 +485,19 @@ export function useProjectCommands({
   }
 
   function recoverConnectionMutation(error: unknown, fallbackMessage: string) {
+    if (!isCurrentRuntime()) return
+    const message = error instanceof Error ? error.message : fallbackMessage
     setSaveStatus('error')
-    setValidationMessage(error instanceof Error ? error.message : fallbackMessage)
-    void loadProject().then(async (canonicalProject) => {
+    setValidationMessage(message)
+    void reloadCurrentProject().then(async (canonicalProject) => {
+      if (!isCurrentRuntime()) return
       cacheProjectState(queryClient, canonicalProject)
       await applyInventoryCommandSnapshot(canonicalProject)
+      if (!isCurrentRuntime()) return
+      setSaveStatus('error')
+      setValidationMessage(message)
     }).catch((reloadError) => {
+      if (!isCurrentRuntime()) return
       setPersistenceWarning(
         reloadError instanceof Error
           ? reloadError.message

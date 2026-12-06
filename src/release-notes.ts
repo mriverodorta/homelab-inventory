@@ -915,6 +915,7 @@ const RELEASE_0_17_4_DETAILS: UnreleasedReleaseNotes = {
 export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
+    'Keep active and parked canvases synchronized with external changes, ignore delayed updates from previous canvases, and preserve movement Undo/Redo.',
     'Keep canvas and shared-viewer framing and appearance unchanged during the canvas-library upgrade. Stop delayed selection centering after a canvas switch or manual pan.',
     'Canvas handle measurements now detect geometry changes even when the canvas library reuses its internal lookup, while parked canvases stop measurement subscriptions.',
   ],

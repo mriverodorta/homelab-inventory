@@ -37,6 +37,7 @@ try {
   console.log(JSON.stringify({ width, checks: results.length, failed: results.filter(result => !result.passed), blockedRequests: blocked.length, pageErrors: errors.length }))
   assert.ok(results.every(result => result.passed), 'Interaction report contains compatibility failures.')
 } catch (error) {
+  console.error(JSON.stringify({ engineTrace: page?.__engineTrace }))
   if (page) {
     await page.screenshot({ path: join(output, `failure-${width}.png`) })
     console.error((await page.locator('body').innerText()).slice(-6000))

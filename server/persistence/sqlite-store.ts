@@ -109,6 +109,7 @@ type SqliteStoreOptions = Readonly<{
   appVersion?: string
   cache?: CacheStore
   now?: () => number
+  workspaceStores?: Map<string, SqliteHomelabInventoryStore>
 }>
 
 type Row = Record<string, any>
@@ -271,6 +272,7 @@ export class SqliteHomelabInventoryStore {
   inventoryScope: ReturnType<typeof createInventoryScopeService>
   inventoryMetadata: ReturnType<typeof createInventoryMetadataRepository>
   private readonly projectCommitListeners = new Set<(event: ProjectCommitEvent) => void>()
+  private readonly workspaceStores: Map<string, SqliteHomelabInventoryStore>
   private registryMutationTail: Promise<void> = Promise.resolve()
 
   constructor({
@@ -281,6 +283,7 @@ export class SqliteHomelabInventoryStore {
     appVersion = '0.0.0',
     cache = new MemoryCacheStore(),
     now = Date.now,
+    workspaceStores = new Map(),
   }: SqliteStoreOptions) {
     if (core.schemaName !== 'core') throw new Error('SQLite store requires the core database.')
     if (core.readonly) throw new Error('SQLite store requires a writable core database.')
@@ -291,6 +294,8 @@ export class SqliteHomelabInventoryStore {
     this.now = now
     this.appVersion = appVersion
     this.cache = cache
+    this.workspaceStores = workspaceStores
+    this.workspaceStores.set(`${this.projectId}:${this.workspaceId}`, this)
     this.context = createRepositoryContext(core.database, now)
     this.projects = createProjectRepository(this.context)
     this.inventoryScope = createInventoryScopeService(this.context)
@@ -655,6 +660,9 @@ export class SqliteHomelabInventoryStore {
     if (workspace.type !== 'canvas') {
       throw new Error(`Workspace ${workspaceId} does not provide Canvas project state.`)
     }
+    // Commands, SSE subscriptions, and the server engine must share scoped identity.
+    const existing = this.workspaceStores.get(`${projectId}:${workspaceId}`)
+    if (existing) return existing
     return new SqliteHomelabInventoryStore({
       core: this.core,
       dataDir: this.dataDir,
@@ -663,6 +671,7 @@ export class SqliteHomelabInventoryStore {
       appVersion: this.appVersion,
       cache: this.cache,
       now: this.now,
+      workspaceStores: this.workspaceStores,
     })
   }
 
@@ -800,21 +809,7 @@ export class SqliteHomelabInventoryStore {
   }
 
   setWorkspace(projectId: number, workspaceId: number, submitted: ProjectState): ProjectState {
-    const workspace = this.projects.getWorkbook(projectId).workspaces
-      .find((candidate) => candidate.id === workspaceId)
-    if (!workspace) throw new Error(`Active workspace ${workspaceId} was not found in project ${projectId}.`)
-    if (workspace.type !== 'canvas') throw new Error(`Workspace ${workspaceId} does not provide Canvas project state.`)
-    const scopedStore = new SqliteHomelabInventoryStore({
-      core: this.core,
-      dataDir: this.dataDir,
-      projectId,
-      workspaceId,
-      appVersion: this.appVersion,
-      cache: this.cache,
-      now: this.now,
-    })
-    scopedStore.setProject(submitted)
-    return this.getWorkspace(projectId, workspaceId)
+    return this.forWorkspace(projectId, workspaceId).setProject(submitted)
   }
 
   getEngineSnapshot() {
@@ -3475,13 +3470,14 @@ export class SqliteHomelabInventoryStore {
       dataDir: this.dataDir,
       now: this.now,
     })
-    this.rebindRepositories()
+    for (const store of this.workspaceStores.values()) store.rebindRepositories()
     this.cache.clear()
     return this.snapshotStores(names)
   }
 
   close() {
-    this.projectCommitListeners.clear()
+    for (const store of this.workspaceStores.values()) store.projectCommitListeners.clear()
+    this.workspaceStores.clear()
     this.cache.clear()
     this.core.close()
   }

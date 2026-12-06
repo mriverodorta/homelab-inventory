@@ -101,24 +101,30 @@ during warm navigation. Cable geometry checks use the outward handle boundary,
 which is the application's actual route anchor, with three CSS pixels of tolerance.
 
 Worker instrumentation copies request bytes before transferring them and exists
-only in the browser harness. The parked-update probe sends the real binary engine
-protocol through the scoped command endpoint. It does not inject an artificial SSE
-event or change application state through test-only production hooks.
+only in the browser harness. A bounded failure trace records command kinds,
+revisions, and synthetic workspace scope, never full payloads. Parked-update probes
+send two real binary engine commands and a canonical workspace save through their
+scoped endpoints. Each return checks the rendered placement, preserved assignments
+and cables, and unchanged active-canvas topology. They do not inject artificial
+SSE events or change application state through test-only production hooks.
 
-Every failed assertion fails the command. The parked-update probe can record a
-failure and reload its synthetic session to check later scenarios; that recovery
-does not convert the report to a pass. Both viewport failures are collected before
-the runner exits unsuccessfully. These functional results do not replace Task 6
-performance measurements.
+Every failed assertion fails the command. Both viewport failures are collected
+before the runner exits unsuccessfully. These functional results do not replace
+Task 6 performance measurements.
 
-### Open Task 4 finding
+### Task 4 synchronization repair
 
-The December 6 checkpoint fails parked-canvas external-update reactivation at
-both viewport sizes. The scoped engine command persists the move, but the warm
-surface retains its previous position. Separate `forWorkspace` calls create
-different stores with independent commit listeners, while `EngineSseHub` binds
-each subscription to one store instance. A synthetic direct-store probe confirms
-one writer event and zero events on the other same-scope subscriber. These
-backend paths are unchanged from the v12 baseline. Keep the browser assertion
-strict until the synchronization repair passes; this checkpoint is not release
-certification.
+The original December 6 checkpoint exposed a pre-existing scoped-store identity
+bug: commands and SSE subscriptions used different stores and independent commit
+listeners. The repair reuses one store per project/workspace within each database
+family. Canonical saves use that same store. Restore rebinds retained repositories,
+and the server engine replaces handles when the database instance changes.
+
+Missed-patch rebuilds now invalidate the UI projection, including parked canvases.
+Delayed older patches do not rebuild the engine, and reloads cannot apply after a
+canvas switch or unmount. Movement history ignores its incidental timestamp, so
+Undo/Redo uses scoped placement commands. Rejected commands reload their own
+workspace and retain the error after restoring canonical state.
+
+The full interaction checkpoint contains 18 scenarios per viewport. Keep every
+assertion strict; passing this checkpoint alone is not release certification.

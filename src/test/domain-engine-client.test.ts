@@ -454,6 +454,23 @@ describe('DomainEngineClient', () => {
     client.dispose()
   })
 
+  it('ignores delayed committed events older than the current canonical revision', async () => {
+    const worker = new FakeWorker()
+    const testApi = api()
+    const client = new DomainEngineClient({ api: testApi, workerFactory: () => worker })
+    await client.start()
+    const first = await client.mutate({ operation: { kind: 'update-project-metadata', payload: { name: 'First' } } })
+    await client.mutate({ operation: { kind: 'update-project-metadata', payload: { name: 'Second' } } })
+    const revision = client.status().revision
+    const count = worker.requests.length
+    expect(revision).toBe(3)
+    expect((await client.applyCommittedResponse(encodeEngineResponse(first))).kind).toBe('acknowledged')
+    expect(client.status().revision).toBe(revision)
+    expect(testApi.fetchSnapshot).toHaveBeenCalledOnce()
+    expect(worker.requests).toHaveLength(count)
+    client.dispose()
+  })
+
   it('commits an assignment without rebuilding or dispatching it twice', async () => {
     const assignment = {
       id: 1,

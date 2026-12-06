@@ -18,6 +18,18 @@ function store(revision, projectName) {
 }
 
 describe('ServerEngineRuntime', () => {
+  it('replaces a cached handle after SQLite restore even when the revision is unchanged', async () => {
+    const runtime = await ServerEngineRuntime.create()
+    let snapshot = { revision: 2, project_name: 'Before restore', topology: EMPTY_ENGINE_TOPOLOGY }
+    const current = { core: { database: {} }, getEngineSnapshot: () => snapshot }
+    const request = { protocol_version: 1, request_id: 1, base_revision: 2, operation: { kind: 'status' } }
+    expect(runtime.dispatch(current, request).result.payload.project_name).toBe('Before restore')
+    current.core.database = {}
+    snapshot = { ...snapshot, project_name: 'Restored' }
+    expect(runtime.dispatch(current, request).result.payload.project_name).toBe('Restored')
+    runtime.destroyStore(current)
+  })
+
   it('keeps independent state for each LowDB or demo store', async () => {
     const runtime = await ServerEngineRuntime.create()
     const first = store(4, 'First Lab')
