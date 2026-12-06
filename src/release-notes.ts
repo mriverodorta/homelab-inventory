@@ -914,8 +914,12 @@ const RELEASE_0_17_4_DETAILS: UnreleasedReleaseNotes = {
 
 export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   highlights: [],
-  fixes: [],
-  notes: [],
+  fixes: [
+    'Canvas handle measurements now detect geometry changes even when the canvas library reuses its internal lookup, while parked canvases stop measurement subscriptions.',
+  ],
+  notes: [
+    'Begin the compatibility-first React Flow 13 migration for the application and shared viewer. Visual, interaction, and performance verification remains required before release.',
+  ],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {

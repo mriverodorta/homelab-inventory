@@ -71,4 +71,20 @@ describe('reconcileFlowNodes', () => {
     expect(result).not.toBe(currentNodes)
     expect(result).toEqual([secondNode, firstNode])
   })
+
+  it('takes insertion and removal order from canonical nodes rather than library add indexes', () => {
+    const firstNode = makeNode({ id: 'switch:1', x: 48 })
+    const lastNode = makeNode({ id: 'switch:3', x: 240 })
+    const addedNode = makeNode({ id: 'switch:2', x: 144 })
+    const inserted = reconcileFlowNodes([firstNode, lastNode], [firstNode, addedNode, lastNode])
+
+    expect(inserted.map(node => node.id)).toEqual(['switch:1', 'switch:2', 'switch:3'])
+    expect(inserted[0]).toBe(firstNode)
+    expect(inserted[2]).toBe(lastNode)
+
+    const removed = reconcileFlowNodes(inserted, [firstNode, lastNode])
+    expect(removed).toEqual([firstNode, lastNode])
+    expect(removed[0]).toBe(firstNode)
+    expect(removed[1]).toBe(lastNode)
+  })
 })

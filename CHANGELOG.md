@@ -6,6 +6,14 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+### Fixed
+
+- Measure canvas handle changes when React Flow retains its node and lookup references. Subscribe only to the nodes store while active, coalesce notifications into one animation frame, and preserve equivalent geometry without unnecessary state updates.
+
+### Maintenance
+
+- Begin the compatibility-first migration to exact React Flow 13.0.3 pins in the application and shared viewer. Add real-library coverage for changesets, geometry updates, parking/reactivation, and StrictMode cleanup. Keep existing callback pass-through and persisted contracts unchanged; visual, interaction, and performance certification remains pending before release.
+
 ## [0.17.4] - 2026-12-06
 
 ### Security

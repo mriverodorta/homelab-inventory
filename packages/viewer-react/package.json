@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@homelab-inventory/viewer-model": "0.1.1",
-    "@xyflow/react": "^12.12.1",
+    "@xyflow/react": "13.0.3",
     "lucide-react": "^1.66.0"
   },
   "peerDependencies": {

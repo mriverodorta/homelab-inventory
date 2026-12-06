@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useStoreApi, useUpdateNodeInternals } from '@xyflow/react'
+import { useReactFlowStoreApi, useUpdateNodeInternals } from '@xyflow/react'
 import type { CableFlowEdge } from '@/components/cable-edge'
 import type { ProjectState } from '@/types/inventory'
 import {
@@ -10,7 +10,6 @@ import {
   normalizeCanvasHandleGeometry,
   reconcileCanvasHandleGeometry,
   type CanvasNodeHandleGeometry,
-  type MeasuredHandleNode,
 } from '@/lib/canvas-handle-geometry'
 import {
   getCanvasNodeId,
@@ -32,7 +31,7 @@ export function useCanvasHandleMeasurement({
   canvasHandleIndex,
   affectedItemIds,
 }: UseCanvasHandleMeasurementOptions) {
-  const flowStore = useStoreApi<WorkbenchFlowNode, CableFlowEdge>()
+  const { nodesStore } = useReactFlowStoreApi<WorkbenchFlowNode, CableFlowEdge>()
   const updateNodeInternals = useUpdateNodeInternals()
   const [measuredHandleGeometry, setMeasuredHandleGeometry] = useState<CanvasNodeHandleGeometry[]>([])
   const measuredHandleGeometryRef = useRef<CanvasNodeHandleGeometry[]>([])
@@ -61,7 +60,7 @@ export function useCanvasHandleMeasurement({
     const nextGeometry = reconcileCanvasHandleGeometry(
       measuredHandleGeometryRef.current,
       normalizeCanvasHandleGeometry(
-        flowStore.getState().nodeLookup.values() as Iterable<MeasuredHandleNode>,
+        nodesStore.getState().nodeLookup.values(),
       ),
       requiredHandlesByNodeIdRef.current,
     )
@@ -70,7 +69,7 @@ export function useCanvasHandleMeasurement({
 
     measuredHandleGeometryRef.current = nextGeometry
     setMeasuredHandleGeometry(nextGeometry)
-  }, [flowStore])
+  }, [nodesStore])
 
   useEffect(() => {
     if (!enabled) return
@@ -82,20 +81,15 @@ export function useCanvasHandleMeasurement({
         syncMeasuredHandleGeometry()
       })
     }
-    const unsubscribe = flowStore.subscribe((state, previousState) => {
-      if (state.nodes === previousState.nodes && state.nodeLookup === previousState.nodeLookup) {
-        return
-      }
-
-      scheduleGeometrySync()
-    })
+    // React Flow can update measured handles without replacing the lookup Map.
+    const unsubscribe = nodesStore.subscribe(scheduleGeometrySync)
 
     scheduleGeometrySync()
     return () => {
       unsubscribe()
       if (frame !== null) window.cancelAnimationFrame(frame)
     }
-  }, [enabled, flowStore, syncMeasuredHandleGeometry])
+  }, [enabled, nodesStore, syncMeasuredHandleGeometry])
 
   useEffect(() => {
     if (!enabled) {
