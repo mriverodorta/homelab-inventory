@@ -6,6 +6,8 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+## [0.17.4] - 2026-12-06
+
 ### Security
 
 - Pin minimatch 11.0.10 across runtime and development dependencies to address CVE-2026-141514. Add regression coverage proving prototype-key options cannot poison shared matcher cache entries or change subsequent case-sensitive matching, while preserving existing authorization behavior.

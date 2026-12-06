@@ -904,11 +904,17 @@ const RELEASE_0_17_3_DETAILS: UnreleasedReleaseNotes = {
   ],
 }
 
-export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+const RELEASE_0_17_4_DETAILS: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
     'Update glob matching to minimatch 11.0.10 to prevent malicious prototype-key options from changing later cached matching decisions (CVE-2026-141514).',
   ],
+  notes: [],
+}
+
+export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+  highlights: [],
+  fixes: [],
   notes: [],
 }
 
@@ -1439,9 +1445,16 @@ const RELEASE_0_2_1_DETAILS: UnreleasedReleaseNotes = {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.17.4',
+    date: '2026-12-06',
+    channel: 'latest',
+    title: 'Glob matcher cache security update',
+    ...RELEASE_0_17_4_DETAILS,
+  },
+  {
     version: '0.17.3',
     date: '2026-12-05',
-    channel: 'latest',
+    channel: 'release',
     title: 'Glob matching security and dependency maintenance',
     ...RELEASE_0_17_3_DETAILS,
   },
