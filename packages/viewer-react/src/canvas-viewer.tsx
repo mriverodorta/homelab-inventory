@@ -15,6 +15,7 @@ import type { DeepReadonly, SharedCanvasModel, SharedCanvasNode } from '@homelab
 import { sharedItemTypeLabel } from '@homelab-inventory/viewer-model'
 
 import type { ShareViewerIntent } from './index'
+import { VIEWER_FIT_PADDING } from './canvas-framing'
 
 type ViewerNode = Node<{ sharedNode: DeepReadonly<SharedCanvasNode> }, 'shared-item'>
 type ViewerEdge = Edge<{ route: ReadonlyArray<{ x: number; y: number }> }, 'shared-route'>
@@ -110,7 +111,7 @@ export function SharedCanvasViewer({
   }), [model.connections, nodeByItem, selectedConnectionId])
 
   const fitView = () => {
-    void instanceRef.current?.fitView({ duration: 200, padding: 0.14 })
+    void instanceRef.current?.fitView({ duration: 200, padding: VIEWER_FIT_PADDING })
     onIntent({ type: 'fit-view' })
   }
 
@@ -133,6 +134,8 @@ export function SharedCanvasViewer({
           selectionKeyCode={null}
           minZoom={0.1}
           maxZoom={2}
+          forceColorMode="light"
+          elevateEdgesOnSelect={false}
           defaultViewport={model.viewport ?? undefined}
           onInit={(instance) => { instanceRef.current = instance }}
           onNodeClick={(_, node) => onIntent({

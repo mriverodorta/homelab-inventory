@@ -6,7 +6,7 @@ import {
   type EdgeMouseHandler,
   type OnNodesChange,
 } from '@xyflow/react'
-import '@xyflow/react/dist/style.css'
+import '@xyflow/react/style.css'
 import {
   useEffect,
   useMemo,
@@ -122,7 +122,7 @@ function CanvasViewport({
   const viewportApi = useReactFlow<WorkbenchFlowNode, CableFlowEdge>()
   const { getViewport, setViewport } = viewportApi
   const canvasRootRef = useRef<HTMLElement | null>(null)
-  useCanvasViewportController({
+  const { onMoveStart } = useCanvasViewportController({
     enabled: active,
     project,
     canvasRootRef,
@@ -317,6 +317,7 @@ function CanvasViewport({
       nodes={nodes}
       edges={flowEdges}
       flowEvents={{
+        onMoveStart,
         onNodesChange: handleNodesChange,
         onNodeDragStop: handleNodeDragStop,
         onEdgeClick: handleEdgeClick,

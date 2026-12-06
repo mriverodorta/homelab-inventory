@@ -1,5 +1,5 @@
-import type { ReactFlowInstance, Viewport } from '@xyflow/react'
-import { useCallback, useEffect, type RefObject } from 'react'
+import type { ReactFlowInstance, OnMove, Viewport } from '@xyflow/react'
+import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import type { CableFlowEdge } from '@/components/cable-edge'
 import type {
   CanvasController,
@@ -8,6 +8,7 @@ import type {
 import { getCanvasNodeId, type WorkbenchFlowNode } from '@/components/canvas/flow-reconciliation'
 import { getCanvasItemHeight, getCanvasItemWidth } from '@/lib/project'
 import type { ProjectState } from '@/types/inventory'
+import { CANVAS_FIT_ALL_PADDING } from './canvas-framing'
 
 const INSPECTOR_DRAWER_SELECTOR = '[data-testid="inspector-drawer"]'
 const FOCUS_MARGIN = 72
@@ -37,6 +38,45 @@ export function useCanvasViewportController({
   onViewportReady,
 }: UseCanvasViewportControllerOptions) {
   const { fitView, getViewport, screenToFlowPosition, setViewport } = viewportApi
+  const activeRef = useRef(false)
+  const generationRef = useRef(0)
+  const timersRef = useRef(new Set<number>())
+  const animationRef = useRef<Promise<boolean> | null>(null)
+  const viewportApiRef = useRef(viewportApi)
+  useLayoutEffect(() => { viewportApiRef.current = viewportApi })
+
+  const cancelCorrections = useCallback(() => {
+    generationRef.current++
+    for (const timer of timersRef.current) window.clearTimeout(timer)
+    timersRef.current.clear()
+  }, [])
+
+  const runAnimation = useCallback((animation: Promise<boolean>) => {
+    animationRef.current = animation
+    void animation.catch(() => {
+      console.warn('Canvas viewport animation failed.')
+    }).finally(() => {
+      if (animationRef.current === animation) animationRef.current = null
+    })
+  }, [])
+
+  useLayoutEffect(() => {
+    activeRef.current = enabled
+    return () => {
+      activeRef.current = false
+      cancelCorrections()
+      if (animationRef.current) {
+        // An immediate transform interrupts React Flow's in-flight D3 transition.
+        const api = viewportApiRef.current
+        runAnimation(api.setViewport(api.getViewport(), { duration: 0 }))
+      }
+    }
+  }, [enabled, cancelCorrections, runAnimation])
+
+  const onMoveStart: OnMove = useCallback(event => {
+    // Programmatic transitions have no input event; only user input cancels focus correction.
+    if (event) cancelCorrections()
+  }, [cancelCorrections])
 
   const correctFocusViewport = useCallback(
     (placedItemId: string) => {
@@ -45,7 +85,7 @@ export function useCanvasViewportController({
 
       if (!rootRect || !item) return
 
-      const nodeElement = document.querySelector(
+      const nodeElement = canvasRootRef.current?.querySelector(
         `[data-testid="rf__node-${getCanvasNodeId(item)}"]`,
       )
       const rectangles = [nodeElement]
@@ -95,13 +135,15 @@ export function useCanvasViewportController({
 
       if (Math.abs(nextX - viewport.x) <= 1 && Math.abs(nextY - viewport.y) <= 1) return
 
-      void setViewport({ ...viewport, x: nextX, y: nextY }, { duration: 220 })
+      runAnimation(setViewport({ ...viewport, x: nextX, y: nextY }, { duration: 220 }))
     },
-    [canvasRootRef, getViewport, project.items, setViewport],
+    [canvasRootRef, getViewport, project.items, runAnimation, setViewport],
   )
 
   const focusItem = useCallback(
     (itemId: string, _options: CanvasFocusOptions = {}) => {
+      if (!activeRef.current) return
+      cancelCorrections()
       const placedItemId = project.placements.some((candidate) => candidate.serverId === itemId)
         ? itemId
         : project.assignments.find((assignment) => assignment.itemId === itemId)?.serverId ?? itemId
@@ -140,26 +182,37 @@ export function useCanvasViewportController({
         zoom,
       }
 
-      void setViewport(viewport, { duration: 500 })
-      window.setTimeout(() => correctFocusViewport(placedItemId), 80)
-      window.setTimeout(() => correctFocusViewport(placedItemId), 560)
+      runAnimation(setViewport(viewport, { duration: 500 }))
+      const generation = generationRef.current
+      for (const delay of [80, 560]) {
+        const timer = window.setTimeout(() => {
+          timersRef.current.delete(timer)
+          if (activeRef.current && generationRef.current === generation) correctFocusViewport(placedItemId)
+        }, delay)
+        timersRef.current.add(timer)
+      }
     },
-    [canvasRootRef, correctFocusViewport, project, setViewport],
+    [cancelCorrections, canvasRootRef, correctFocusViewport, project, runAnimation, setViewport],
   )
 
   useEffect(() => {
     if (!enabled) return
-
+    let registered = true
     onViewportReady({
       screenToFlowPosition,
       getViewportZoom: () => getViewport().zoom,
-      focusItem,
+      focusItem: (...args) => { if (registered) focusItem(...args) },
       fitAll: () => {
-        void fitView({
-          padding: { top: '12%', right: '6%', bottom: '12%', left: '30%' },
+        if (!registered || !activeRef.current) return
+        cancelCorrections()
+        runAnimation(fitView({
+          padding: CANVAS_FIT_ALL_PADDING,
           duration: 500,
-        })
+        }))
       },
     })
-  }, [enabled, fitView, focusItem, getViewport, onViewportReady, screenToFlowPosition])
+    return () => { registered = false }
+  }, [cancelCorrections, enabled, fitView, focusItem, getViewport, onViewportReady, runAnimation, screenToFlowPosition])
+
+  return { onMoveStart }
 }

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { CanvasViewportSurface } from '@/components/canvas/canvas-viewport-surface'
 
 const flowProps = vi.hoisted(() => ({ current: {} as Record<string, unknown> }))
+const controlProps = vi.hoisted(() => ({ current: {} as Record<string, unknown> }))
 
 vi.mock('@xyflow/react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@xyflow/react')>()
@@ -13,7 +14,10 @@ vi.mock('@xyflow/react', async (importOriginal) => {
       return <div data-testid="react-flow">{props.children}</div>
     },
     Background: () => <div data-testid="background" />,
-    Controls: () => <div data-testid="controls" />,
+    Controls: (props: Record<string, unknown>) => {
+      controlProps.current = props
+      return <div data-testid="controls" />
+    },
     MiniMap: () => <div data-testid="minimap" />,
   }
 })
@@ -22,16 +26,16 @@ vi.mock('@/components/canvas-command-bar', () => ({
   CanvasCommandBar: () => <div data-testid="command-bar" />,
 }))
 
-function renderSurface(active: boolean) {
+function renderSurface(active: boolean, hasPlacements = true) {
   return render(<CanvasViewportSurface
     active={active}
     canvasRootRef={{ current: null }}
     droppableRef={() => undefined}
     isDropTarget={false}
-    hasPlacements
+    hasPlacements={hasPlacements}
     nodes={[]}
     edges={[]}
-    flowEvents={{ onPaneClick: vi.fn() }}
+    flowEvents={{ onPaneClick: vi.fn(), onMoveStart: vi.fn() }}
     nodeDragThreshold={4}
     snapItemsToGrid={false}
     initialViewport={null}
@@ -61,6 +65,7 @@ describe('CanvasViewportSurface', () => {
       zoomOnPinch: false,
     })
     expect(flowProps.current.onPaneClick).toBeUndefined()
+    expect(flowProps.current.onMoveStart).toBeUndefined()
   })
 
   it('renders one active chrome set and preserves custom flow events while active', () => {
@@ -72,7 +77,19 @@ describe('CanvasViewportSurface', () => {
     expect(flowProps.current).toMatchObject({
       minZoom: 0.1,
       maxZoom: 2,
+      forceColorMode: 'light',
+      elevateEdgesOnSelect: false,
+      elevateNodesOnSelect: false,
+      fitViewOptions: { padding: `${(1 - 1 / 1.1) * 50}%` },
     })
     expect(flowProps.current.onPaneClick).toBeTypeOf('function')
+    expect(flowProps.current.onMoveStart).toBeTypeOf('function')
+    expect(controlProps.current.fitViewOptions).toEqual({ padding: `${(1 - 1 / 1.1) * 50}%` })
+  })
+
+  it('leaves an empty canvas at its default viewport without fitting', () => {
+    renderSurface(true, false)
+    expect(flowProps.current.fitView).toBe(false)
+    expect(flowProps.current.defaultViewport).toEqual({ x: 0, y: 0, zoom: 1 })
   })
 })

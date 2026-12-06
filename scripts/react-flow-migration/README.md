@@ -42,3 +42,34 @@ Each run creates a new `/private/tmp/hli-rf13-run-*` directory and a fresh Chrom
 - Compare only matching environments and fixtures. `compareRuns` blocks functional/isolation failures, heap growth above 10%, and warm-switch p95 growth above both 10% and 5ms.
 
 The fixture generator deliberately uses plain current-model data instead of importing application runtime modules with browser-only aliases. The seeder passes that data through the actual persistence repositories and maps their returned numeric IDs. It never writes fabricated relationship IDs directly into SQL.
+
+## Framing and appearance checkpoint
+
+`test/react-flow-migration/framing-v12.json` records 36 sanitized cases from
+React Flow 12.12.1 / system 0.0.84, including the system source checksum.
+`capture-framing.mjs /absolute/path/to/react-flow-v12` regenerates it from a
+disposable exact-version installation. Do not add v12 as an application dependency.
+Empty scenes retain the default viewport because `fitView` exits without nodes.
+
+After building the application, run the Task 3 checkpoint:
+
+```sh
+bun scripts/react-flow-migration/framing-browser.ts \
+  /absolute/path/to/playwright/index.mjs \
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
+  /private/tmp/hli-rf13-framing-evidence
+```
+
+This checks all numeric cases under both OS color preferences, using actual
+React Flow instances and the shared viewer. The standalone viewer imports its
+exported CSS without Tailwind. The actual application checks controls, minimap,
+node/edge/label stacking, cursor overlay, user-interrupted fitting, and focus
+cancellation across warm canvases. Translation tolerance is one CSS pixel;
+zoom tolerance is 0.001. The animated-fit probe uses the application controller
+and verifies that the transition has started before a real pointer gesture.
+
+The runtime uses the same loopback sandbox and synthetic-data policy as the
+baseline harness. It removes its database and `dist/framing` on exit. Inspect
+and then remove the generated screenshots/report; they do not belong in Git.
+This checkpoint does not replace later full interaction, package, or performance
+certification.

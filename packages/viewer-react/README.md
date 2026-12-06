@@ -14,6 +14,24 @@ Import `@homelab-inventory/viewer-react/viewer.css` once in the consuming applic
 
 The Canvas uses XYFlow only for pan, zoom, fit, centering, and selection. It does not include drag and drop, editing, route calculation, workers, persistence, API clients, or authentication.
 
+## Canvas Style Compatibility (Unreleased)
+
+The local v13 migration pins React Flow to `13.0.3`. The viewer explicitly keeps
+light colors regardless of the operating system preference and does not elevate
+selected edges. Its fit button preserves v12 framing: numeric padding `0.14`
+becomes approximately `6.14035%` on each side, not `14%` or `0.14px`.
+
+The exported CSS imports `@xyflow/react/style.css`, which uses the `xyflow`
+layer. Standalone consumers do not need Tailwind. Tailwind hosts should declare
+their layer order before any imports:
+
+```css
+@layer theme, base, xyflow, components, utilities;
+```
+
+Viewer props, intents, saved viewports, and share contracts do not change.
+These local changes have not been published under the existing package version.
+
 ## Versioning
 
 Version 0.1.2 raises the React Flow dependency floor to 12.12.1 for reviewed

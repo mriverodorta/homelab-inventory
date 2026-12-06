@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { DeepReadonly, SharedCanvasModel } from '@homelab-inventory/viewer-model'
@@ -34,6 +34,19 @@ describe('SharedCanvasViewer zoom range', () => {
     expect(flowProps.current).toMatchObject({
       minZoom: 0.1,
       maxZoom: 2,
+      forceColorMode: 'light',
+      elevateEdgesOnSelect: false,
     })
+  })
+
+  it('keeps the fit intent and uses explicit v12-equivalent padding', () => {
+    const onIntent = vi.fn()
+    render(<SharedCanvasViewer model={model} onIntent={onIntent} />)
+    const fitView = vi.fn().mockResolvedValue(false)
+    ;(flowProps.current.onInit as (api: unknown) => void)({ fitView })
+    fireEvent.click(screen.getByRole('button', { name: 'Fit view' }))
+    expect(fitView).toHaveBeenCalledExactlyOnceWith({ duration: 200, padding: `${(1 - 1 / 1.14) * 50}%` })
+    expect(onIntent).toHaveBeenCalledExactlyOnceWith({ type: 'fit-view' })
+    expect(flowProps.current.fitView).toBeUndefined()
   })
 })

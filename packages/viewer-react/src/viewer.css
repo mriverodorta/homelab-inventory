@@ -1,4 +1,4 @@
-@import '@xyflow/react/dist/style.css';
+@import '@xyflow/react/style.css';
 
 .hi-share-viewer {
   --hi-share-bg: #f5f6f3;

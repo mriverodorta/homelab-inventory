@@ -15,6 +15,7 @@ import {
 } from '@/components/canvas-activity-indicator'
 import { CanvasCommandBar } from '@/components/canvas-command-bar'
 import { canvasEdgeTypes, canvasNodeTypes } from '@/components/canvas/canvas-renderer-registry'
+import { CANVAS_INITIAL_FIT_PADDING } from '@/components/canvas/canvas-framing'
 import type { WorkbenchFlowNode } from '@/components/canvas/flow-reconciliation'
 import { GRID_SIZE, type ValidationMessageSeverity } from '@/components/workbench-canvas-contract'
 import { formatRemainingSeconds } from '@/lib/demo-api'
@@ -28,6 +29,7 @@ type CanvasFlowProps = Pick<ReactFlowProps<WorkbenchFlowNode, CableFlowEdge>,
   | 'onEdgeMouseEnter'
   | 'onEdgeMouseLeave'
   | 'onPaneClick'
+  | 'onMoveStart'
   | 'onPointerDownCapture'
   | 'onPointerMoveCapture'
   | 'onPointerUpCapture'
@@ -127,6 +129,7 @@ export function CanvasViewportSurface({
           {...(active ? flowEvents : {})}
           minZoom={0.1}
           maxZoom={2}
+          forceColorMode="light"
           nodeDragThreshold={nodeDragThreshold}
           nodesDraggable={active && nodesDraggable}
           nodesConnectable={false}
@@ -148,6 +151,7 @@ export function CanvasViewportSurface({
           onlyRenderVisibleElements={!forceRenderAllNodes}
           proOptions={{ hideAttribution: true }}
           fitView={active && hasPlacements && initialViewport === null}
+          fitViewOptions={{ padding: CANVAS_INITIAL_FIT_PADDING }}
           className="homelab-inventory-flow bg-[#fbf8f1]"
         >
           <Background
@@ -156,7 +160,7 @@ export function CanvasViewportSurface({
             size={2.25}
             color="#c7bbab"
           />
-          {active ? <Controls showInteractive={false} /> : null}
+          {active ? <Controls showInteractive={false} fitViewOptions={{ padding: CANVAS_INITIAL_FIT_PADDING }} /> : null}
           {active ? <MiniMap
             pannable
             zoomable

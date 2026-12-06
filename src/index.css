@@ -1,3 +1,5 @@
+@layer theme, base, xyflow, components, utilities;
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -79,11 +81,11 @@ body {
   overscroll-behavior: none;
 }
 
-.homelab-inventory-flow .react-flow__pane {
+.homelab-inventory-flow .react-flow__pane::before {
   cursor: grab;
 }
 
-.homelab-inventory-flow .react-flow__pane:active {
+.homelab-inventory-flow .react-flow__pane:active::before {
   cursor: grabbing;
 }
 
