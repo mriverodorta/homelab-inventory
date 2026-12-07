@@ -3,6 +3,30 @@
 Homelab Inventory can publish selected read-only Systems and Canvas views to
 `lab.gd` without exposing the source installation to inbound traffic.
 
+## Shared Viewer Compatibility (Unreleased)
+
+The local React Flow 13 candidate preserves viewer props, selection/fit intents,
+saved viewports, immutable shared models, and Share Contract v1 fixtures. It
+pins React Flow to `13.0.3` and keeps viewer-model `0.1.1`. Hidden read-only
+anchors retain visible, selectable cable paths without allowing connections,
+movement, or deletion. Canvas zoom remains 10%-200%, and colors remain light
+under either operating-system preference.
+
+Consumers import the public viewer exports and `viewer.css` once. Full-page
+workbooks provide `.hi-share-viewer`; direct embed compositions provide that
+parent and a bounded height. Standalone consumers need no Tailwind. Tailwind
+hosts declare `@layer theme, base, xyflow, components, utilities;` before imports.
+Fit padding uses the approved v12-equivalent viewport percentage, with v13's
+integer-pixel rounding.
+
+The candidate is tested as an actual npm tarball in a disposable consumer,
+without application aliases. It remains unpublished under local version
+`0.1.2`; publication requires a new version and separate authorization. LabGD
+must then pin that exact version for its web and renderer bundles and verify
+one resolved React Flow version. No production dependency may use a local
+tarball or private application import. Application package checks do not
+certify LabGD authentication, protected-share entry, or preview rendering.
+
 ## Enrollment And Publication
 
 Production installations enroll automatically after the local HTTP service is

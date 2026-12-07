@@ -8,6 +8,8 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ### Fixed
 
+- Keep cable paths visible and selectable in the read-only shared canvas during the React Flow 13 migration. Verify the actual packed viewer in desktop/mobile full-page and embed layouts without changing share contracts or published package versions.
+
 - Deliver scoped canvas commits to the correct SSE subscribers and refresh parked canvases after missed patches or canonical saves. Preserve store subscriptions across restore while replacing stale engine handles. Ignore delayed older patches, reject reloads from a previous canvas, and retain movement Undo/Redo without falling back to full workspace saves.
 
 - Preserve canvas and shared-viewer framing, light colors, cursor behavior, and layer order during the React Flow 13 migration. Cancel delayed selection centering when a canvas is parked, unmounted, or interrupted by a user pan, and measure nodes only within their owning canvas.

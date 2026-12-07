@@ -128,3 +128,41 @@ workspace and retain the error after restoring canonical state.
 
 The full interaction checkpoint contains 18 scenarios per viewport. Keep every
 assertion strict; passing this checkpoint alone is not release certification.
+
+## Packaged viewer checkpoint
+
+Task 5 uses an actual npm tarball, not application Vite aliases. Commit package
+changes locally before `bun run packages:public:check`, then run:
+
+```sh
+node scripts/react-flow-migration/viewer-package.mjs \
+  /absolute/path/to/playwright/index.mjs \
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
+  /private/tmp/hli-rf13-task5-evidence
+```
+
+The runner packs the unchanged local package version without publishing it,
+checks the file allowlist, and installs it only in a disposable consumer. The
+consumer imports public exports and exported CSS without Tailwind or private
+application modules. It copies the committed synthetic contract fixtures
+byte-for-byte. Exact React/React DOM versions match the application; the
+installed viewer must resolve React Flow `13.0.3` and viewer-model `0.1.1`.
+Dependency installation can access npm, but the static server and browser run
+under the loopback-only macOS sandbox. No application backend, external-service
+identity, account, or share is created.
+
+Eight browser cases cover full/embed at 1440x900 and 390x844 under light/dark OS
+preferences. They check actual node/connection selection, clear/fit intents,
+Delete/Backspace/arrow keys, non-draggable nodes, wheel and native Ctrl+wheel
+pinch limits, persisted viewport restoration, immutable models, explicit light
+colors, padding, and page overflow. Fit checks use the public v13 geometry
+helper with fixed approved padding and fixture bounds, including integer-pixel
+rounding. The earlier v12 framing fixture remains the separate cross-version
+comparison. Blocked browser requests and page errors fail the checkpoint.
+
+Port 8893 must be free. The runner always removes its temporary consumer,
+installed dependencies/cache, tarball, and server. Review the synthetic
+screenshots and compact dependency/checksum reports in the evidence directory,
+record the results, then remove that directory. This does not publish a package,
+modify LabGD, test protected-share authorization, or replace Task 6 performance
+certification.

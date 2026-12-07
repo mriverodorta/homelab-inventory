@@ -3,6 +3,8 @@ import { Maximize2 } from 'lucide-react'
 import {
   Background,
   BaseEdge,
+  Handle,
+  Position,
   ReactFlow,
   type Edge,
   type EdgeProps,
@@ -22,18 +24,34 @@ type ViewerEdge = Edge<{ route: ReadonlyArray<{ x: number; y: number }> }, 'shar
 
 function SharedItemNode({ data, selected }: NodeProps<ViewerNode>) {
   return (
-    <button
-      className="hi-share-viewer__canvas-node nodrag nopan"
-      type="button"
-      aria-label={data.sharedNode.item.name}
-      aria-pressed={selected}
-    >
-      <span className="hi-share-viewer__canvas-node-type">{sharedItemTypeLabel(data.sharedNode.item)}</span>
-      <strong>{data.sharedNode.item.name}</strong>
-      {(data.sharedNode.item.manufacturer || data.sharedNode.item.model) && (
-        <span>{[data.sharedNode.item.manufacturer, data.sharedNode.item.model].filter(Boolean).join(' ')}</span>
-      )}
-    </button>
+    <>
+      <Handle
+        type="target"
+        position={Position.Left}
+        isConnectable={false}
+        aria-hidden="true"
+        style={{ visibility: 'hidden', pointerEvents: 'none' }}
+      />
+      <button
+        className="hi-share-viewer__canvas-node nodrag nopan"
+        type="button"
+        aria-label={data.sharedNode.item.name}
+        aria-pressed={selected}
+      >
+        <span className="hi-share-viewer__canvas-node-type">{sharedItemTypeLabel(data.sharedNode.item)}</span>
+        <strong>{data.sharedNode.item.name}</strong>
+        {(data.sharedNode.item.manufacturer || data.sharedNode.item.model) && (
+          <span>{[data.sharedNode.item.manufacturer, data.sharedNode.item.model].filter(Boolean).join(' ')}</span>
+        )}
+      </button>
+      <Handle
+        type="source"
+        position={Position.Right}
+        isConnectable={false}
+        aria-hidden="true"
+        style={{ visibility: 'hidden', pointerEvents: 'none' }}
+      />
+    </>
   )
 }
 
