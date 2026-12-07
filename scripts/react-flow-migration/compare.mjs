@@ -1,9 +1,16 @@
+function validSamples(values, minimum = 0) {
+  return Array.isArray(values) && values.length > 0
+    && Array.from(values).every(n => Number.isFinite(n) && n >= minimum)
+}
+
 export function percentile(values, fraction) {
-  if (!values.length || values.some(n => !Number.isFinite(n) || n < 0)) throw new Error('Invalid samples.')
-  return [...values].sort((a, b) => a - b)[Math.max(0, Math.ceil(values.length * fraction) - 1)]
+  if (!validSamples(values)) throw new Error('Invalid samples.')
+  if (!Number.isFinite(fraction) || fraction <= 0 || fraction > 1) throw new Error('Invalid percentile rank.')
+  return [...values].sort((a, b) => a - b)[Math.ceil(values.length * fraction) - 1]
 }
 
 export function median(values) {
+  if (!validSamples(values)) throw new Error('Invalid samples.')
   const ordered = [...values].sort((a, b) => a - b)
   const half = Math.floor(ordered.length / 2)
   return ordered.length % 2 ? ordered[half] : (ordered[half - 1] + ordered[half]) / 2
@@ -11,21 +18,42 @@ export function median(values) {
 
 export function compareRuns(baseline, candidate) {
   const failures = []
-  for (const field of ['schemaVersion', 'fixtureHash', 'viewport', 'browserVersion', 'machine']) {
-    if (JSON.stringify(baseline[field]) !== JSON.stringify(candidate[field])) failures.push(`Incompatible ${field}.`)
-  }
+  const fields = ['fixtureHash', 'browserVersion', 'playwrightVersion', 'harnessHash', 'runtime', 'machine', 'scale']
   for (const report of [baseline, candidate]) {
-    if (report.schemaVersion !== 1 || !report.functionalPassed || report.blockedRequestCount !== 0 || report.identityFileCount !== 0) failures.push('Functional or isolation failure.')
-    if (report.runs?.length !== 5 || report.runs.some(r => !Number.isFinite(r.settledHeapBytes) || r.settledHeapBytes <= 0
-      || r.switchMs?.length !== 30 || r.switchMs.some(n => !Number.isFinite(n) || n <= 0))) failures.push('Missing or invalid samples.')
+    if (!report || typeof report !== 'object' || Array.isArray(report)) {
+      failures.push('Missing or invalid report.')
+      continue
+    }
+    if (report.schemaVersion !== 1 || report.functionalPassed !== true || report.blockedRequestCount !== 0 || report.identityFileCount !== 0) failures.push('Functional or isolation failure.')
+    if (fields.some(field => typeof report[field] !== 'string' || !report[field].trim())
+      || !['small', 'medium', 'large'].includes(report.scale)
+      || !['width', 'height'].every(field => Number.isSafeInteger(report.viewport?.[field]) && report.viewport[field] > 0)) {
+      failures.push('Missing or invalid measurement metadata.')
+    }
+    if (!Array.isArray(report.runs) || report.runs.length !== 5 || Array.from(report.runs).some(r => !r
+      || !Number.isFinite(r.settledHeapBytes) || r.settledHeapBytes <= 0
+      || r.switchMs?.length !== 30 || !validSamples(r.switchMs, Number.MIN_VALUE)
+      || r.functionalPassed !== true || r.blockedRequestCount !== 0
+      || r.browserVersion !== report.browserVersion || r.playwrightVersion !== report.playwrightVersion)) {
+      failures.push('Missing, inconsistent, or failed run evidence.')
+    }
   }
+  if (failures.length) return { passed: false, failures, metrics: null }
+  for (const field of fields) {
+    if (baseline[field] !== candidate[field]) failures.push(`Incompatible ${field}.`)
+  }
+  if (['width', 'height'].some(field => baseline.viewport[field] !== candidate.viewport[field])) failures.push('Incompatible viewport.')
   if (failures.length) return { passed: false, failures, metrics: null }
   const heap = report => median(report.runs.map(r => r.settledHeapBytes))
   const latency = report => median(report.runs.map(r => percentile(r.switchMs, 0.95)))
-  const heapGrowth = (heap(candidate) - heap(baseline)) / heap(baseline)
-  const latencyDeltaMs = latency(candidate) - latency(baseline)
-  const latencyGrowth = latencyDeltaMs / latency(baseline)
-  if (heapGrowth > 0.1 + Number.EPSILON) failures.push('Median settled heap grew above 10%.')
-  if (latencyGrowth > 0.1 + Number.EPSILON && latencyDeltaMs > 5) failures.push('Median p95 warm-switch latency grew above 10% and 5ms.')
-  return { passed: failures.length === 0, failures, metrics: { heapGrowth, latencyGrowth, latencyDeltaMs } }
+  const baselineMedianHeap = heap(baseline), candidateMedianHeap = heap(candidate)
+  const baselineP95 = latency(baseline), candidateP95 = latency(candidate)
+  const heapGrowth = (candidateMedianHeap - baselineMedianHeap) / baselineMedianHeap
+  const latencyDeltaMs = candidateP95 - baselineP95
+  const latencyGrowth = latencyDeltaMs / baselineP95
+  if (candidateMedianHeap > baselineMedianHeap * 1.10) failures.push('Median settled heap grew above 10%.')
+  if (candidateP95 > baselineP95 * 1.10 && latencyDeltaMs > 5) failures.push('Median p95 warm-switch latency grew above 10% and 5ms.')
+  return { passed: failures.length === 0, failures, metrics: {
+    baselineMedianHeap, candidateMedianHeap, baselineP95, candidateP95, heapGrowth, latencyGrowth, latencyDeltaMs,
+  } }
 }
