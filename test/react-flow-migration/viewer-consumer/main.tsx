@@ -9,7 +9,9 @@ import canvasBlob from './canvas-v1.json'
 import systemsBlob from './systems-v1.json'
 import './page.css'
 
-const canvas = createSharedCanvasModel(canvasBlob)
+const savedViewport = { x: 48, y: -24, zoom: 0.65 }
+const canvas = createSharedCanvasModel(new URLSearchParams(location.search).get('viewport') === 'saved'
+  ? { ...canvasBlob, viewport: savedViewport } : canvasBlob)
 const systems = createSharedSystemsModel(systemsBlob)
 const workbook = createSharedWorkbookModel(manifest)
 const original = JSON.stringify({ canvas, systems, workbook })

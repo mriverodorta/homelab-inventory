@@ -128,6 +128,13 @@ try {
         await page.reload()
         await page.getByRole('button', { name: 'Fit view' }).waitFor()
         assert.deepEqual(await transform(page), { x: 0, y: 0, zoom: 1 })
+        await page.goto(`${origin}/?layout=${layout}&viewport=saved`)
+        await page.getByRole('button', { name: 'Fit view' }).waitFor()
+        assert.deepEqual(await transform(page), { x: 48, y: -24, zoom: 0.65 })
+        await page.reload()
+        await page.getByRole('button', { name: 'Fit view' }).waitFor()
+        assert.deepEqual(await transform(page), { x: 48, y: -24, zoom: 0.65 })
+        assert.equal(await page.evaluate(() => window.__viewerProof.snapshot() === window.__viewerProof.original), true)
         results.push({ width, layout, colorScheme, selection: true, connectionSelection: true, readOnly: true,
           zoom: [0.1, 2], trackpadPinch: true, persistedViewport: true, fit, style })
         console.log(JSON.stringify(results.at(-1)))

@@ -8,6 +8,15 @@ import { SharedCanvasViewer } from '../src'
 const fixture = JSON.parse(readFileSync('docs/handoffs/lab-gd-contract-v1/fixtures/canvas-v1.json', 'utf8'))
 
 describe('real shared canvas contract', () => {
+  it('restores a non-default saved viewport without fitting on mount', () => {
+    const model = createSharedCanvasModel({ ...fixture, viewport: { x: 48, y: -24, zoom: 0.65 } })
+    const onIntent = vi.fn()
+    const { container } = render(<SharedCanvasViewer model={model} onIntent={onIntent} />)
+    expect(container.querySelector('.react-flow__viewport')).toHaveStyle({ transform: 'translate(48px,-24px) scale(0.65)' })
+    expect(onIntent).not.toHaveBeenCalled()
+    expect(model.viewport).toEqual({ x: 48, y: -24, zoom: 0.65 })
+  })
+
   it('selects, clears, fits, and preserves the frozen model through keyboard input', async () => {
     const model = createSharedCanvasModel(fixture)
     const original = JSON.stringify(model)
