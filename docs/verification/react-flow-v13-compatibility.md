@@ -1,0 +1,250 @@
+# React Flow v13 compatibility verification
+
+Date: 2026-12-06. Scope: implementation-plan Task 6 only.
+
+## Status
+
+**Not release-ready.** The candidate canvas route exceeds the existing bundle
+budget. Task 6 verification is finished, but certification is blocked on that
+failure. All 60 performance runs, 36 interaction scenarios, and the runtime
+restart checkpoint passed.
+Task 7, package publication, container certification, and deployments have not
+started. No application or package version changed in this task.
+
+## Sources and measurement policy
+
+- Baseline application: `50043b698e29e089717c2db59d073aa5dcdbc40c`, React Flow
+  `12.12.1`, in a task-scoped detached worktree.
+- Candidate application: `eba4b87990f43f5b9596683f934514a77eeb1a40`, React Flow `13.0.3`. This includes the
+  Task 4 synchronization repair and Task 5 packaged-viewer changes.
+- Comparator: `8fd9355`. Harness diagnostics and restart probe: `eba4b87`.
+- Both versions use identical current benchmark files, including the seeder
+  and interaction fixture. The baseline checkout contains those explicit
+  harness-only overlays; its historical application source is unchanged.
+- Harness SHA-256:
+  `10c12c060e458227805d55c22159747b6c86e26ba797d5393b731808375595fd`.
+- Chrome `158.0.8127.37`, Playwright `1.62.1`, Bun `1.3.14`, Node `24.20.0`,
+  macOS/Darwin `27.0.0`, arm64 Apple M5 Pro.
+- Production frontend/engine builds use standard staging isolation and
+  synthetic SQLite data. The three warmed canvases each contain 20/30,
+  100/150, or 300/450 nodes/cables. Viewports are 390x844 and 1440x900.
+- Each version requires five independent application/browser runs for every
+  scale and viewport. Each run waits ten seconds after warming, measures 30
+  switches, performs pan/drag, and checks 100 additional switches.
+- Statistics use independent-run medians and nearest-rank per-run p95.
+  Heap fails above 10% growth. Latency fails only above both 10% and 5 ms.
+  All five runs remain included. Missing or incompatible evidence fails closed.
+- Heap counters measure retained main-thread JavaScript, not browser RSS,
+  worker/WASM memory, or total tab RAM. Geometry/routing internal counters and
+  attributable renderer RSS remain unavailable, not zero.
+
+The earlier Task 1 baseline is retained separately but is not compared against
+the changed harness. Two refreshed attempts stopped before collecting any
+timing: the hidden worktree path caused Express's document fallback to return
+404. The final shared harness fetches the same static `/index.html` before
+warmup in both versions. Timed switches still execute actual tab handlers.
+Those startup failures are not discarded measured outliers.
+
+Fixture SHA-256 values are independent of the viewport:
+
+| Scale | SHA-256 |
+| --- | --- |
+| Small | `0c71a55bbf004023af0c000f75465066056547f02b96b655ec08fa24b69732dd` |
+| Medium | `3491cc9448f20b0c31b406f1498c0fcc4c9b620e253e79361eac15710f2d75de` |
+| Large | `0c2b79d3c55608f296c7a93d24f01bbd330bca91873218c451763b05eb11f47b` |
+
+## Validation
+
+| Check | Result |
+| --- | --- |
+| Frozen installation | Passed; lockfile unchanged |
+| Lint | Passed; 182 existing warnings |
+| Complete `bun run test` | Passed, both test families |
+| Vitest family | 2,861 passed, 381 files |
+| Bun authentication | 10 passed, 4 files |
+| Bun SQLite/tooling | 506 passed, 1 existing environment-dependent skip, 83 files |
+| Production build, including TypeScript | Passed |
+| Ordered migrations | Passed; 39, latest `0039_scoped_laptop_resources` |
+| Public-package audit | Passed |
+| Public-package tests | 268 passed, 38 files |
+| Release-note check | Passed |
+| Demo and external-access focused tests | 10 passed, 3 files |
+| Comparator regression tests | 35 passed |
+| Focused runtime-isolation and seed tests | 9 passed, 71 assertions |
+| Bundle budget | **Failed: canvas route** |
+| Dual-architecture image/Scout/Trivy gate | Not run; still mandatory before push or deployment |
+
+The intentional SQLite skip concerns copying/verifying an existing local data
+store. This task added no skipped tests or vulnerability exclusions.
+
+Commands: `bun install --frozen-lockfile`, `bun run lint`, `bun run test`,
+`bun run build`, `bun run db:migrations:check`, `bun run packages:public:check`,
+`bun run test:public-packages`, `bun run release-notes:check`, and
+`bun run bundle:check`. The full test supervisor passed Vitest in 26.85 seconds
+and Bun in 38.40 seconds. Separate family runs supplied the exact counts above.
+Builds used verified prebuilt WASM through the existing artifact workflow.
+Final lint, migration, public-package, release-note, and bundle checks repeated
+after the browser checkpoints; the bundle check failed again as expected.
+
+## Bundle failure
+
+| Metric | v12 | v13 | Existing limit |
+| --- | ---: | ---: | ---: |
+| Initial JavaScript gzip | 128.98 KiB | 129.05 KiB | Passed |
+| Canvas route gzip | 435.70 KiB | 463.28 KiB | 450 KiB |
+| Systems route gzip | 339.38 KiB | 341.20 KiB | Passed |
+| Canvas route requests | 22 | 22 | Passed |
+| Total JavaScript chunks | 65 | 65 | Passed |
+
+The v13 canvas graph is 474,402 gzip bytes against a 460,800-byte budget:
+13,602 bytes (13.28 KiB) over. The main React Flow vendor chunk increases
+from 52,527 to 78,156 gzip bytes. No budget, threshold, assertion, or production
+code was relaxed to accept this result. An optimization needs separate work
+before release certification can pass.
+
+## Performance and interaction evidence
+
+All 30 baseline and 30 candidate runs passed, with no measured reruns or removed
+samples. All six compatible comparisons pass both performance limits.
+
+| Scale / viewport | v12 heap MiB | v13 heap MiB | Heap change | v12 p95 ms | v13 p95 ms | Latency change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Small / 390x844 | 23.55 | 24.02 | +2.00% | 37.5 | 34.8 | -2.7 ms |
+| Small / 1440x900 | 27.39 | 27.93 | +1.94% | 51.6 | 47.8 | -3.8 ms |
+| Medium / 390x844 | 71.29 | 72.33 | +1.45% | 140.1 | 137.5 | -2.6 ms |
+| Medium / 1440x900 | 85.64 | 86.93 | +1.51% | 191.2 | 174.8 | -16.4 ms |
+| Large / 390x844 | 149.53 | 151.21 | +1.12% | 404.3 | 392.8 | -11.5 ms |
+| Large / 1440x900 | 193.23 | 195.27 | +1.06% | 555.4 | 547.9 | -7.5 ms |
+
+Heap and p95 columns are medians across five independent runs, not pooled
+samples. Timings include the harness's frame-side DOM readiness observation.
+They support matching-build comparison, not a claim about every user's latency.
+The larger candidate medium-mobile heap sample in run two remains included.
+
+Settled listener counts match exactly between versions: 886/1766 for small,
+2930/4306 for medium, and 6088/8858 for large, mobile/desktop respectively.
+Candidate DOM counts have three additional nodes across three retained surfaces.
+Every final sample contains exactly three workers and one document. Each warm
+switch shows exactly one active surface, without blank/loading frames; parked
+surfaces remain hidden and inert. Dragging changes only its own canvas's saved
+placements and preserves assignments and cable endpoints in every run.
+
+After pan/drag and another 100 switches, candidate median heap increases
+1.31-1.68 MiB from its post-interaction sample. Corresponding baseline increases
+are 1.20-3.21 MiB. Final candidate heaps remain within 2.85% of baseline.
+Listener counts decrease by 322 between those two observations in every case;
+workers remain at three. This finite observation shows no listener/worker
+accumulation, but does not prove the absence of an indefinite heap leak.
+
+All twelve scale/viewport/version screenshots were inspected. The candidate
+preserves layout, minimap, controls, node appearance, and single-surface display.
+Recorded initial geometry, fit transforms, node colors, and sampled route paths
+match for the first run of every pair. The only computed-style difference is
+the intentional explicit canvas background: v12 transparent over the existing
+background, v13 `rgb(251, 248, 241)`, preserving the same visible appearance.
+
+The repeated interaction checkpoint passed all 18 scenarios at each viewport:
+warm retention, selection and Systems round trips, fourth-canvas eviction,
+snapped/unsnapped dragging and Undo/Redo, touch gestures, keyboard input, zoom
+and fit, port remeasurement, route editing, three parked-topology updates,
+metadata isolation, failed saves, unavailable engines, interrupted activation,
+and unsupported-engine recovery. Warm navigation and metadata saves issued no
+worker commands in their targeted assertions. Viewport preference writes and
+read-only metadata POST queries remain allowed. Both reports contain zero
+unexpected browser requests and zero page errors.
+
+## Restart and isolation evidence
+
+The two-lifetime restart checkpoint passed with the same synthetic database.
+Assignments, placements, items, cable endpoints, three exact route-cache rows,
+three rendered cable paths, and viewport `{x:48,y:-24,zoom:0.65}` remained
+unchanged. Foreign-key checks returned no violations. The second startup
+loaded the existing cache without issuing another cache write.
+
+- Restart fixture SHA-256:
+  `90194f669b7c600fcec8c028fe4f11bce8953221c7292491c87c93915bc0ae00`.
+- Preserved topology SHA-256:
+  `d683265268cc94ed19a231322ce80b121dbab955ca3abca6f8469a5213065551`.
+
+| Browser request evidence | First lifetime | Restarted lifetime |
+| --- | ---: | ---: |
+| Allowed loopback requests | 45 | 44 |
+| Included local API requests | 16 | 15 |
+| Included routing-cache PUTs | 1 | 0 |
+| Unexpected/blocked requests | 0 | 0 |
+| Page errors | 0 | 0 |
+
+The retained receipt lists methods and local paths. `/api/registry/updates`
+reads local application state; it is not a request to the production Registry.
+These browser counts exclude the runner's loopback health probes and initial
+viewport PATCH. No production integration was contacted by either runtime.
+
+Both application and Chromium use a loopback-only OS sandbox. The backend guard rejects external
+fetch, socket, and DNS destinations before dispatch; the browser rejects
+non-origin requests, WebSockets, and service workers. Every application run
+checks absence of all centralized external-service identity paths before and
+after execution. A blocked unexpected application attempt fails verification.
+All successful benchmark, interaction, and restart lifetimes returned zero
+unexpected backend/browser attempts and zero external identity files.
+
+The dedicated guard regression deliberately submits forbidden destinations to
+the guard, without dispatching them. Such unit probes are distinct from runtime
+attempt counts. Package installation can contact npm; isolated application and
+browser runtimes cannot contact production services.
+
+## Scope and limitations
+
+- No migration, public contract, package version, or persisted relationship
+  schema changed during Tasks 2-6. React Flow is pinned to the same `13.0.3`
+  in the application and local viewer package.
+- Standard staging disables authentication. These checks do not certify OAuth,
+  owner setup, account claims, protected sharing, or production enrollment.
+- LabGD has not consumed or certified the unpublished candidate viewer.
+- The Task 5 standalone viewer checkpoint remains separate evidence, not a
+  LabGD deployment certification.
+- Registry, LabGD, Cloudflare, SkyBolt, and SkyArk are outside this task.
+- Local Agent artifact preparation invoked Docker while preparing the baseline;
+  that is not application-image or vulnerability certification. An initial
+  attempt failed because the detached worktree lacked its vendored Agent
+  source. Preparing the exact pinned source then succeeded.
+- Main-checkout artifact preparation subsequently restored its normal verified
+  receipt. The Agent bundle remained
+  `a780fb1ec04b280d7d971469b81054323706cf2c29bf4d86c4b76b5c7c75e82a`.
+  WASM reused
+  `0df3ede3283c05e8ae6049800b4e4ff271e95ce43bd0b97fab9376d8993dc80f`.
+
+## Retained evidence
+
+A local-only compact verification receipt preserves all 60 run records and
+all 1,800 warm-switch samples, comparison metadata, counters, interaction
+results, restart request counts, and bundle measurements. Continuous frame
+arrays are reduced to counts/p95; screenshots and raw logs are disposable.
+No measured run was removed.
+
+- Location under the chat's existing visualization directory:
+  `react-flow-v13/task6-verification/evidence.json`.
+- Size: 387,734 bytes.
+- SHA-256: `57f1de233fcc5d3fde6758fc24db4c75c341150c9021ebf947dc0221600a4e20`.
+- The earlier 1.4 MB Task 1 receipt remains separate and was not substituted
+  into this comparison.
+
+## Cleanup
+
+Removed the detached v12 worktree and its Codex attachment, temporary tool
+installation, all task databases/logs/screenshots, frontend output, generated
+WASM/Agent copies, and Vite/Vitest/TypeScript caches. No task temporary directory,
+Rust target, or port-8892 listener remains. The main checkout is the only Git
+worktree. Agent artifact tooling pruned its dedicated builder cache and removed
+the builder while preserving Docker volumes.
+
+- Repository: 531 MB, including 444 MB active development dependencies.
+- Existing release support: 427 MB, preserved with valid main-checkout artifacts.
+- New compact verification receipt: 380 KiB; retained for reproducible comparison.
+- Existing Task 1 evidence: 1.4 MB, preserved.
+- Shared Docker build cache: 8.443 GB, including 3.415 GB reported reclaimable;
+  unrelated to the dedicated task builder and not globally pruned.
+- All 19 Docker volumes remain. No volume or unrelated container was deleted.
+
+No push, package publication, release, deployment, or production-service change
+occurred. The next required work is reducing the canvas loading graph below its
+existing budget, then repeating the affected checks. Task 7 remains unstarted.

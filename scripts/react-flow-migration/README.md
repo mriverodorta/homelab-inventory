@@ -41,6 +41,37 @@ Each run creates a new `/private/tmp/hli-rf13-run-*` directory and a fresh Chrom
 - Browser, Playwright, fixture, lockfile, source, harness, viewport, and machine evidence identify each run. Record the later harness commit separately when capturing uncommitted tooling.
 - Compare only matching environments and fixtures. `compareRuns` blocks functional/isolation failures, heap growth above 10%, and warm-switch p95 growth above both 10% and 5ms.
 
+The browser loads the same static `/index.html` for initial document requests
+in both versions. This avoids Express's SPA fallback rejecting a detached
+checkout beneath the hidden `.codex` directory. The adapter runs before warmup;
+timed switches still use the actual application tab handlers. Changing any
+hashed harness file requires a matching baseline refresh, not selective reuse
+of older samples.
+
+## Runtime restart checkpoint
+
+After building the application, run:
+
+```sh
+bun scripts/react-flow-migration/restart-browser.ts \
+  /absolute/path/to/playwright/index.mjs \
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
+  /private/tmp/hli-rf13-restart-evidence
+```
+
+The runner uses one synthetic interaction database across two independent
+application/browser lifetimes. It checks a non-default saved viewport, populated
+assignments and routes, rendered cable paths, persisted topology, foreign keys,
+and exact route-cache rows. The report lists allowed local requests separately
+from forbidden requests. Runtime shutdown checks external identity absence and
+backend network denials. Port 8892 must be free. The database and both processes
+are removed on exit; inspect and remove the compact evidence afterward.
+
+Restart or performance success does not override a failed bundle, test, or
+isolation gate. Task 6 results belong in
+`docs/verification/react-flow-v13-compatibility.md`. Container certification is
+separate and remains mandatory before a main/stable push or deployment.
+
 The fixture generator deliberately uses plain current-model data instead of importing application runtime modules with browser-only aliases. The seeder passes that data through the actual persistence repositories and maps their returned numeric IDs. It never writes fabricated relationship IDs directly into SQL.
 
 ## Framing and appearance checkpoint
