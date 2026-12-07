@@ -9,6 +9,7 @@ Reusable read-only React components for Homelab Inventory Systems, Canvas, workb
 - `SharedCanvasViewer`
 - `SharedInspector`
 - `ShareViewerIntent`
+- `ShareViewerInitialFocus`
 
 Import `@homelab-inventory/viewer-react/viewer.css` once in the consuming application. Styles are scoped beneath `.hi-share-viewer`.
 
@@ -38,7 +39,21 @@ their layer order before any imports:
 @layer theme, base, xyflow, components, utilities;
 ```
 
-Viewer props, intents, saved viewports, and share contracts do not change.
+Existing props, intents, saved viewports, and share contracts retain their behavior.
+`SharedCanvasViewer` and `SharedWorkbookViewer` additionally accept optional
+`initialFocus: { publicViewId, publicItemId } | null`. Supply the validated entry
+deep link when mounting the viewer. It centers that canvas item once, at the
+current saved zoom clamped to 10%-200%, without animation or selection intents.
+Ordinary selection remains independent and does not move the viewport.
+Absent, unknown, or mismatched targets leave the viewport unchanged. Pointer,
+wheel, or keyboard input cancels pending centering. Leaving the initial view
+discards the request; returning does not center again. Later prop changes do not
+create another entry request. Remount for a new share entry. The workbook can
+wait for its initial view model before forwarding the request.
+
+Public optional props accept explicit `undefined`, including consumers using
+TypeScript `exactOptionalPropertyTypes`. Package verification compiles a
+standalone consumer against the actual packed source, without local declarations.
 These local changes have not been published under the existing package version.
 The candidate retains viewer-model `0.1.1` and the unchanged Share Contract v1
 fixtures. Consumers must resolve one React Flow `13.0.3` copy per bundle, with

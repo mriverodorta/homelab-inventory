@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 import type {
   DeepReadonly,
@@ -8,6 +8,7 @@ import type {
 } from '@homelab-inventory/viewer-model'
 
 import { SharedCanvasViewer } from './canvas-viewer'
+import type { ShareViewerInitialFocus } from './canvas-initial-focus'
 import type { ShareViewerIntent } from './index'
 import { SharedInspector, type SharedViewerItem } from './share-inspector'
 import { SharedSystemsViewer } from './systems-viewer'
@@ -17,9 +18,10 @@ export type SharedViewModel = DeepReadonly<SharedSystemsModel | SharedCanvasMode
 export interface SharedWorkbookViewerProps {
   model: DeepReadonly<SharedWorkbookModel>
   viewModels: Readonly<Record<string, SharedViewModel | undefined>>
-  activeViewId?: string
-  selectedItemId?: string | null
-  selectedConnectionId?: string | null
+  activeViewId?: string | undefined
+  selectedItemId?: string | null | undefined
+  selectedConnectionId?: string | null | undefined
+  initialFocus?: ShareViewerInitialFocus | null | undefined
   onIntent: (intent: ShareViewerIntent) => void
 }
 
@@ -35,10 +37,14 @@ export function SharedWorkbookViewer({
   activeViewId = model.initialViewPublicId,
   selectedItemId,
   selectedConnectionId,
+  initialFocus,
   onIntent,
 }: SharedWorkbookViewerProps) {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const activeDescriptor = model.views.find((view) => view.publicViewId === activeViewId) ?? model.views[0]
+  const [entryFocus, setEntryFocus] = useState(() => initialFocus?.publicViewId === activeDescriptor?.publicViewId
+    ? { ...initialFocus } : null)
+  if (entryFocus && entryFocus.publicViewId !== activeDescriptor?.publicViewId) setEntryFocus(null)
   const activeModel = activeDescriptor ? viewModels[activeDescriptor.publicViewId] : undefined
   const selectedItem = useMemo(
     () => modelItem(activeModel, selectedItemId),
@@ -79,6 +85,7 @@ export function SharedWorkbookViewer({
               model={activeModel}
               selectedItemId={selectedItemId}
               selectedConnectionId={selectedConnectionId}
+              initialFocus={entryFocus?.publicViewId === activeDescriptor?.publicViewId ? entryFocus : null}
               onIntent={onIntent}
             />
           )}

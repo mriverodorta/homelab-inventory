@@ -4,7 +4,7 @@ Date: 2026-12-07
 
 ## Status and Authorization
 
-**Review-only handoff. Package publication, consumer certification, and deployment remain blocked.**
+**Coordinated local implementation is authorized. Package publication and production deployment require their separate approval gates.**
 
 The user authorized Task 7 documentation after Task 6 verification, then
 authorized the application bundle repair while LabGD prepared its review.
@@ -13,7 +13,9 @@ unchanged 460,800-byte limit. The Systems graph includes its new lazy entry
 and passes at 353,771 bytes against 358,400 bytes. No limit increased.
 See the verification report's bundle budget follow-up for the repeated checks.
 
-LabGD can review these requirements and prepare its implementation plan now.
+The user subsequently authorized continuous coordinated migration work. LabGD
+is implementing offline previews while the application adds initial deep-link
+focus and strict actual-package type verification. Published pins remain unchanged.
 Do not interpret this document as authorization to publish npm packages, update
 production consumers, push images, or deploy either application.
 
@@ -58,11 +60,11 @@ Task 5's local candidate tarball SHA-256:
 ```
 
 The pack contained ten allowlisted files. Two final packs produced the same
-checksum. The temporary tarball was removed after verification. Viewer source
-has not changed since that checkpoint. This checksum identifies only the tested
-local candidate, not a future version-bumped npm artifact.
+checksum. The temporary tarball was removed after verification. Subsequent
+initial-focus and strict-type fixes changed the candidate source. This historical
+checksum must not be used as a receipt for the current or published artifact.
 
-**No new release version is selected. No new npm integrity value is asserted.**
+**Viewer 0.2.0 is proposed and awaits publication approval. No new npm integrity value is asserted.**
 Published viewer-react 0.1.2 remains the existing v12 consumer package. Do not
 overwrite it, label the local v13 source as that published artifact, or install
 the migration through a production `file:`, workspace, Git, or tarball dependency.
@@ -95,6 +97,23 @@ Keep one compatible React/React DOM pair in each bundle as well.
 Continue using the public `SharedWorkbookViewer`, `SharedCanvasViewer`,
 `SharedSystemsViewer`, `SharedInspector`, and intent types. Do not import private
 application components, duplicate viewer logic, or add canvas editing/engine code.
+
+### Initial deep-link focus
+
+The public canvas and workbook components accept optional
+`initialFocus: { publicViewId, publicItemId } | null`. Derive this value from the
+validated initial deep link, not the mutable selected item. Pass it when the
+viewer first mounts. The package centers that item once at the existing zoom,
+clamped to 10%-200%, without animation. Ordinary selection does not center.
+Unknown items, mismatched views, or absent targets do not change the viewport.
+Pointer, wheel, and keyboard gestures cancel pending focus. Leaving the entry
+view discards focus; returning does not repeat it. Mobile inspectors can hide
+the canvas, so the package waits for visible dimensions through ResizeObserver,
+without polling, before centering. The observer disconnects after focus or cancellation.
+
+The package's optional props accept explicit `undefined`. The disposable packed
+consumer compiles actual installed sources with `strict` and
+`exactOptionalPropertyTypes`, without consumer-local declaration shadows.
 
 ### CSS and offline renderer requirements
 
@@ -177,18 +196,19 @@ These results do not certify LabGD authentication, its existing React pair,
 protected pages, deep links, SSR previews, or production deployment.
 
 LabGD reported preparation commit `a17f9cb66787a00f475ad0cd6b49589882398311`.
-Its report identifies unresolved offline CSS/SSR preview rendering and asks
-whether deep-link selection must also center the shared canvas. This application
-bundle repair changes neither shared-viewer behavior nor that requirement.
-Resolve those consumer findings before claiming coordinated release readiness.
+Its report identified unresolved offline CSS/SSR preview rendering and missing
+deep-link centering. Both are now under coordinated local implementation using
+the semantics above. Resolve and verify those findings before claiming coordinated
+release readiness.
 
 ## Separate Package Publication Protocol
 
 The application chat owns the following future steps. They require explicit
 package-publication authorization and a resolved application bundle gate.
 
-1. Verify current npm versions and select an unused viewer patch version for
-   the unchanged public API. Do not reuse 0.1.2 or guess availability.
+1. Verify current npm versions and obtain approval for an unused viewer version.
+   Version 0.2.0 is proposed for the additive initialFocus API and React Flow major
+   migration. Do not reuse 0.1.2 or guess availability.
 2. Update `packages/viewer-react/package.json`, root `bun.lock` workspace metadata,
    `scripts/check-share-packages.mjs` expected versions,
    `scripts/check-share-packages.test.mjs`, package README, and affected release

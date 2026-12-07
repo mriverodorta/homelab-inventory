@@ -135,8 +135,46 @@ try {
         await page.getByRole('button', { name: 'Fit view' }).waitFor()
         assert.deepEqual(await transform(page), { x: 48, y: -24, zoom: 0.65 })
         assert.equal(await page.evaluate(() => window.__viewerProof.snapshot() === window.__viewerProof.original), true)
+        for (const focus of ['unknown', 'wrong-view']) {
+          await page.goto(`${origin}/?layout=${layout}&viewport=saved&focus=${focus}`)
+          await page.getByRole('button', { name: 'Fit view' }).waitFor()
+          await page.waitForTimeout(100)
+          assert.deepEqual(await transform(page), { x: 48, y: -24, zoom: 0.65 })
+        }
+        await page.goto(`${origin}/?layout=${layout}&viewport=saved&focus=target`)
+        if (layout === 'full' && width === 390) {
+          await page.getByRole('complementary', { name: 'Dell OptiPlex Micro 7090 details' }).waitFor()
+          assert.deepEqual(await page.evaluate(() => window.__viewerProof.intents), [])
+          await page.keyboard.press('Escape')
+          await page.getByRole('complementary').waitFor({ state: 'detached' })
+        }
+        await page.getByRole('button', { name: 'Fit view' }).waitFor()
+        await wait(page, async () => {
+          const bounds = await node.boundingBox()
+          const canvas = await page.locator('.react-flow').boundingBox()
+          return bounds && canvas && Math.abs(bounds.x + bounds.width / 2 - canvas.x - canvas.width / 2) < 1
+            && Math.abs(bounds.y + bounds.height / 2 - canvas.y - canvas.height / 2) < 1
+        })
+        assert.equal((await transform(page)).zoom, 0.65)
+        const centered = await transform(page)
+        await page.screenshot({ path: join(output, `viewer-focus-${layout}-${width}-${colorScheme}.png`) })
+        assert.deepEqual(await page.evaluate(() => window.__viewerProof.intents),
+          layout === 'full' && width === 390 ? [{ type: 'clear-selection' }] : [])
+        if (layout === 'full') {
+          await page.getByRole('tab', { name: 'Systems' }).click()
+          await page.getByRole('tab', { name: 'Canvas' }).click()
+          await page.getByRole('button', { name: 'Fit view' }).waitFor()
+          await page.waitForTimeout(100)
+          assert.deepEqual(await transform(page), { x: 48, y: -24, zoom: 0.65 })
+        } else {
+          await node.focus()
+          await page.keyboard.press('Enter')
+          await page.waitForTimeout(100)
+          assert.deepEqual(await transform(page), centered)
+        }
+        assert.equal(await page.evaluate(() => window.__viewerProof.snapshot() === window.__viewerProof.original), true)
         results.push({ width, layout, colorScheme, selection: true, connectionSelection: true, readOnly: true,
-          zoom: [0.1, 2], trackpadPinch: true, persistedViewport: true, fit, style })
+          zoom: [0.1, 2], trackpadPinch: true, persistedViewport: true, initialFocus: true, centered, fit, style })
         console.log(JSON.stringify(results.at(-1)))
       } catch (error) {
         await page.screenshot({ path: join(output, `failure-${layout}-${width}-${colorScheme}.png`) })

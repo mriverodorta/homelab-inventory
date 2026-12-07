@@ -18,6 +18,7 @@ import { sharedItemTypeLabel } from '@homelab-inventory/viewer-model'
 
 import type { ShareViewerIntent } from './index'
 import { VIEWER_FIT_PADDING } from './canvas-framing'
+import { useInitialCanvasFocus, type ShareViewerInitialFocus } from './canvas-initial-focus'
 
 type ViewerNode = Node<{ sharedNode: DeepReadonly<SharedCanvasNode> }, 'shared-item'>
 type ViewerEdge = Edge<{ route: ReadonlyArray<{ x: number; y: number }> }, 'shared-route'>
@@ -84,8 +85,9 @@ const edgeTypes = { 'shared-route': SharedRouteEdge }
 
 export interface SharedCanvasViewerProps {
   model: DeepReadonly<SharedCanvasModel>
-  selectedItemId?: string | null
-  selectedConnectionId?: string | null
+  selectedItemId?: string | null | undefined
+  selectedConnectionId?: string | null | undefined
+  initialFocus?: ShareViewerInitialFocus | null | undefined
   onIntent: (intent: ShareViewerIntent) => void
 }
 
@@ -93,9 +95,12 @@ export function SharedCanvasViewer({
   model,
   selectedItemId,
   selectedConnectionId,
+  initialFocus,
   onIntent,
 }: SharedCanvasViewerProps) {
   const instanceRef = useRef<ReactFlowInstance<ViewerNode, ViewerEdge> | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const focus = useInitialCanvasFocus(model, initialFocus, containerRef)
   const nodeByItem = useMemo(
     () => new Map(model.nodes.map((node) => [node.publicItemId, node.publicNodeId])),
     [model.nodes],
@@ -106,7 +111,7 @@ export function SharedCanvasViewer({
     position: node.position,
     width: node.size.width,
     height: node.size.height,
-    zIndex: node.zIndex,
+    ...(node.zIndex === undefined ? {} : { zIndex: node.zIndex }),
     selected: selectedItemId === node.publicItemId,
     draggable: false,
     selectable: true,
@@ -134,8 +139,14 @@ export function SharedCanvasViewer({
   }
 
   return (
-    <div className="hi-share-viewer__canvas-shell" data-page-overflow="contained">
-      <div className="hi-share-viewer__canvas" data-reduced-motion-safe>
+    <div
+      className="hi-share-viewer__canvas-shell"
+      data-page-overflow="contained"
+      onPointerDownCapture={focus.cancel}
+      onWheelCapture={focus.cancel}
+      onKeyDownCapture={focus.cancel}
+    >
+      <div ref={containerRef} className="hi-share-viewer__canvas" data-reduced-motion-safe>
         <ReactFlow<ViewerNode, ViewerEdge>
           nodes={nodes}
           edges={edges}
@@ -154,8 +165,11 @@ export function SharedCanvasViewer({
           maxZoom={2}
           forceColorMode="light"
           elevateEdgesOnSelect={false}
-          defaultViewport={model.viewport ?? undefined}
-          onInit={(instance) => { instanceRef.current = instance }}
+          {...(model.viewport ? { defaultViewport: model.viewport } : {})}
+          onInit={(instance) => {
+            instanceRef.current = instance
+            focus.initialize(instance)
+          }}
           onNodeClick={(_, node) => onIntent({
             type: 'select-item',
             publicViewId: model.publicViewId,

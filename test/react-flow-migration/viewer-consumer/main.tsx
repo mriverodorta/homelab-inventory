@@ -16,6 +16,11 @@ const systems = createSharedSystemsModel(systemsBlob)
 const workbook = createSharedWorkbookModel(manifest)
 const original = JSON.stringify({ canvas, systems, workbook })
 const intents: ShareViewerIntent[] = []
+const focusQuery = new URLSearchParams(location.search).get('focus')
+const initialFocus = focusQuery ? {
+  publicViewId: focusQuery === 'wrong-view' ? 'unknown_view' : canvas.publicViewId,
+  publicItemId: focusQuery === 'unknown' ? 'unknown_item' : canvas.nodes[0].publicItemId,
+} : null
 // This observer exists only in the disposable consumer, never in package exports.
 Object.assign(window, { __viewerProof: {
   original, snapshot: () => JSON.stringify({ canvas, systems, workbook }), intents,
@@ -28,7 +33,7 @@ Object.assign(window, { __viewerProof: {
 
 export function Consumer() {
   const [activeViewId, setActiveViewId] = useState(canvas.publicViewId)
-  const [selectedItemId, setItem] = useState<string | null>(null)
+  const [selectedItemId, setItem] = useState<string | null>(focusQuery === 'target' ? canvas.nodes[0].publicItemId : null)
   const [selectedConnectionId, setConnection] = useState<string | null>(null)
   const onIntent = (intent: ShareViewerIntent) => {
     intents.push(intent)
@@ -37,7 +42,7 @@ export function Consumer() {
     if (intent.type === 'clear-selection') { setItem(null); setConnection(null) }
     if (intent.type === 'select-view') { setActiveViewId(intent.publicViewId); setItem(null); setConnection(null) }
   }
-  const props = { selectedItemId, selectedConnectionId, onIntent }
+  const props = { selectedItemId, selectedConnectionId, initialFocus, onIntent }
   return new URLSearchParams(location.search).get('layout') === 'embed'
     ? <section className="hi-share-viewer synthetic-embed" aria-label={workbook.title}>
         <header className="synthetic-embed-title">{workbook.title}</header>

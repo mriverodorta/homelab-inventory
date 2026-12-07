@@ -5,7 +5,7 @@ import type { ShareViewerIntent } from './index'
 
 export interface SharedSystemsViewerProps {
   model: DeepReadonly<SharedSystemsModel>
-  selectedItemId?: string | null
+  selectedItemId?: string | null | undefined
   onIntent: (intent: ShareViewerIntent) => void
 }
 

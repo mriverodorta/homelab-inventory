@@ -10,6 +10,8 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ### Fixed
 
+- Add optional one-time initial item focus to the shared viewer, preserving saved zoom and ordinary selection behavior. Cancel pending focus on user input or view departure. Compile the actual packed public API with strict optional-property checking instead of consumer-local declarations.
+
 - Keep cable paths visible and selectable in the read-only shared canvas during the React Flow 13 migration. Verify the actual packed viewer in desktop/mobile full-page and embed layouts without changing share contracts or published package versions.
 
 - Deliver scoped canvas commits to the correct SSE subscribers and refresh parked canvases after missed patches or canonical saves. Preserve store subscriptions across restore while replacing stale engine handles. Ignore delayed older patches, reject reloads from a previous canvas, and retain movement Undo/Redo without falling back to full workspace saves.

@@ -915,6 +915,7 @@ const RELEASE_0_17_4_DETAILS: UnreleasedReleaseNotes = {
 export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
+    'Shared-viewer deep links can center their initial canvas item once at the saved zoom. Ordinary selection keeps the viewport unchanged, and user input cancels pending centering.',
     'Load the Systems table only when opening Systems, reducing canvas startup downloads while preserving table controls and warm canvas navigation.',
     'Keep shared-canvas cable paths visible and selectable while preserving read-only behavior and existing share data during the canvas-library upgrade.',
     'Keep active and parked canvases synchronized with external changes, ignore delayed updates from previous canvases, and preserve movement Undo/Redo.',

@@ -354,3 +354,54 @@ LabGD reported separate consumer findings at preparation commit
 `a17f9cb66787a00f475ad0cd6b49589882398311`: offline CSS/SSR preview rendering
 needs work, and deep-link centering semantics need clarification. This repair
 does not certify those consumers or authorize npm publication or deployment.
+
+## Coordinated Closeout: Initial Focus and Strict Types
+
+The user authorized continuous coordinated implementation after the bundle repair.
+The shared viewer now accepts optional initial item focus independently of selection.
+It centers once at the current zoom, clamped to 10%-200%, without animation.
+User gestures and view departure cancel pending focus. Unknown targets do nothing.
+Mobile Inspector entry initially hides the canvas. A temporary ResizeObserver waits
+for positive surface dimensions without polling. Centering uses those dimensions
+directly because React Flow's internal size can lag the visibility transition.
+The observer disconnects after centering, cancellation, or unmount.
+
+Strict consumer compilation also exposed existing explicit-undefined incompatibilities.
+Optional public props now accept undefined. Optional React Flow node zIndex and
+defaultViewport values are conditionally included. No compiler setting was weakened.
+
+Verification of this local, unpublished candidate:
+
+- Viewer tests: 36 passed, including initial focus, StrictMode, cancellation,
+  hidden-surface recovery, zoom limits, invalid targets, and workbook return behavior.
+- Complete application test supervisor: Vitest passed in 27.27s; Bun passed in 39.48s.
+- All 284 public-package tests passed. Frozen dependency installation made no changes.
+- Lint passed with existing warnings. Full build/typecheck, 39 migration checks,
+  and release-note validation passed.
+- Bundle limits remain unchanged: Canvas 421.79 KiB gzip / 27 requests; Systems
+  345.48 KiB / 20 requests; 73 JavaScript chunks.
+- The actual packed viewer passed strict TypeScript compilation with
+  exactOptionalPropertyTypes and no consumer-local declaration shadows.
+- Eight actual Chromium cases passed: desktop/mobile, full/embed, light/dark.
+  Each tested entry focus, saved 65% zoom, unknown/mismatched IDs, selection,
+  cables, read-only gestures, zoom limits, fit, reload, and immutable input models.
+  Full-page navigation away and back did not repeat initial focus. Mobile entry
+  closed the Inspector before verifying the centered canvas.
+- The first mobile attempts exposed hidden-surface timing, then stale library
+  dimensions. Those failures were repaired and the complete matrix passed afterward.
+- Browser/backend runtimes remained loopback-isolated. The packed consumer
+  recorded zero unexpected requests, WebSocket attempts, and page errors.
+
+Tested local package SHA-256:
+`80164eb002e98173bf522292ffaa5e466a6282dab2c0bd08ba69dfc194531b06`.
+It contains 11 allowlisted files and resolves React Flow 13.0.3 and viewer-model
+0.1.1. Its local manifest still says 0.1.2; this is not the published v12 artifact
+and is not a publication receipt. A future approved version requires a new receipt.
+
+LabGD committed offline CSS bundling and hydration separately at
+`4759551791d1ecf2cbc8cf74787a4ef59a031706`. Its report records 429 passing tests,
+40 environment-dependent skips, successful systems/laptop/protected previews,
+and zero renderer network requests. Its published
+0.1.2 package still lacks the node anchors required for actual preview cables.
+Final consumer adoption awaits explicit approval and verification of a new npm
+version. Container certification and production deployment remain pending.

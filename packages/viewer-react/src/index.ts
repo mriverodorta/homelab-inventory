@@ -1,3 +1,4 @@
+export type { ShareViewerInitialFocus } from './canvas-initial-focus'
 export {
   SharedCanvasViewer,
   type SharedCanvasViewerProps,
