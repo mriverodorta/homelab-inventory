@@ -8,8 +8,10 @@ Date: 2026-12-06. Scope: implementation-plan Task 6 only.
 budget. Task 6 verification is finished, but certification is blocked on that
 failure. All 60 performance runs, 36 interaction scenarios, and the runtime
 restart checkpoint passed.
-Task 7, package publication, container certification, and deployments have not
-started. No application or package version changed in this task.
+Task 7 documentation was authorized separately on 2026-12-07. Its
+[review-only LabGD handoff](../handoffs/react-flow-v13-labgd.md) preserves this
+failed gate. Package publication, container certification, and deployments have
+not started. No application or package version changed in this task.
 
 ## Sources and measurement policy
 
@@ -247,4 +249,31 @@ the builder while preserving Docker volumes.
 
 No push, package publication, release, deployment, or production-service change
 occurred. The next required work is reducing the canvas loading graph below its
-existing budget, then repeating the affected checks. Task 7 remains unstarted.
+existing budget, then repeating the affected checks. Task 7 documentation does
+not convert this failed certification into release readiness.
+
+## Task 7 Documentation Follow-up (2026-12-07)
+
+The user authorized the review-only handoff without waiving the bundle failure.
+The [LabGD handoff](../handoffs/react-flow-v13-labgd.md) identifies both consumer
+manifests, the old web CSS import, the raw-text renderer CSS path, installed
+package attestation, publication receipt updates, and independent certification.
+It requires offline, nonblank canvas previews and preserves the separate package
+publication and production-rollout approvals. No npm integrity was invented.
+
+Read-only checks confirmed the concrete consumer paths, frozen fixture hashes,
+package versions, unchanged Task 5 candidate source, and report links. LabGD
+remained clean at `7dd0c99277e0bf8f43d14e7877ccbf620d4ede2e`. No source code,
+dependency, contract, fixture, migration, or runtime changed. Full tests, builds,
+browser benchmarks, and container scans were not rerun for these documentation
+edits; the results above remain the December 6 evidence.
+
+No task server, container, image, temporary database, tool download, or build
+cache was created. The cleanup audit found no migration temporary directories,
+generated output, or listeners on ports 8892/8893. Only the main Git worktree
+remains. Repository size was 531 MiB; existing release support was 427 MiB.
+The existing 1.4 MiB baseline and 380 KiB Task 6 receipt remain preserved.
+A local-only `react-flow-v13/task7-verification/artifact-manifest.json` records
+the documentation commit and retained-path audit in the chat visualization tree.
+Shared Docker cache (9.52 GB, 4.451 GB reported reclaimable) and all 19 volumes
+were unrelated to this documentation task and were not modified.
