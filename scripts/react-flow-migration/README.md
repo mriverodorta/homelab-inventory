@@ -166,3 +166,44 @@ screenshots and compact dependency/checksum reports in the evidence directory,
 record the results, then remove that directory. This does not publish a package,
 modify LabGD, test protected-share authorization, or replace Task 6 performance
 certification.
+
+### Task 5 local verification (2026-12-06)
+
+- Implementation: `024e5cd`; additional saved-viewport regression: `122a8d4`.
+- Candidate viewer tarball SHA-256: `4ebde4aaa26bcae6971c3e99adb71b8b17eaac174669a573e5bf1de42e2a7186`.
+- The tarball contains ten allowlisted files, with no tests, fixtures, private
+  application imports, credentials, or application configuration. Its unchanged
+  local version is `0.1.2`, not an npm publication.
+- The standalone installation resolves one React Flow `13.0.3`, React and
+  React DOM `19.3.1`, and viewer-model `0.1.1`. Two consecutive final packs
+  produced the same tarball checksum.
+- Eight browser cases passed in Chrome `158.0.8127.37`, including the
+  non-default saved viewport `{x:48,y:-24,zoom:0.65}` across reloads. Keyboard
+  Enter, node and connection selection, clear/fit intents, read-only gestures,
+  wheel/pinch bounds, layout, and frozen-model preservation passed. Desktop and
+  mobile full/embed screenshots were inspected. External browser attempts: 0;
+  page errors: 0. The static server and browser used the loopback sandbox.
+- Public-package tests: 268 passed across 38 files. Focused viewer/application
+  parity: four tests passed. The complete `bun run test` command passed both
+  families; its final supervisor reported 27.33s for Vitest and 40.63s for Bun.
+- Frozen install, lint (182 existing warnings), package TypeScript checking,
+  production build, release-note checks, and the clean-package publication audit
+  passed. The UI detector returned no findings. No dependency, fixture, schema,
+  public contract, or package version changed in Task 5.
+- Registry, LabGD, production services, and Docker were not used. No push,
+  deployment, package publication, or container certification occurred.
+  Task 6 performance comparison and coordinated LabGD verification remain pending.
+- Cleanup removed the task tools, consumers, tarballs, screenshots, reports,
+  generated WASM/agent copies, frontend output, and Vite/Vitest/TypeScript caches.
+  No task temporary directory, Rust target, or port-8893 listener remained.
+  Repository: 531 MB, including 444 MB development dependencies. Existing
+  release support (427 MB), baseline evidence (1.4 MB), and Docker volumes were
+  preserved.
+
+Copied fixture SHA-256 values:
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `manifest-v1.json` | `01a348d68931a905e67ff991575785787a39cd00f27ff2087c2b88c66b9f6f62` |
+| `systems-v1.json` | `6277ff090075d6efb2639f523cb6f6c254d9647f3e5162d266c01505ecada9fa` |
+| `canvas-v1.json` | `7030fc67fd64a78ab9137c6ff5d353a50c2e42ccc3e386b25af5675a581ce60e` |
