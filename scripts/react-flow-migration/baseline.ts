@@ -57,6 +57,9 @@ for (const scale of scales.filter(scale => !values.scale || values.scale === sca
         runs.push(JSON.parse(await readFile(runPath, 'utf8')))
         await assertNoIdentities(runtime.dataDir)
         console.log(JSON.stringify({ scale, viewport: viewport.width, run: index + 1, elapsedSeconds: Math.round((performance.now() - started) / 1000), heap: runs.at(-1).settledHeapBytes }))
+      } catch (error) {
+        console.error(runtime?.diagnostics())
+        throw error
       } finally {
         try { await runtime?.stop() } finally { await rm(root, { recursive: true, force: true }) }
       }

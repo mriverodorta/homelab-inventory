@@ -16,13 +16,23 @@ export async function captureRun({ origin, fixture, viewport, playwrightModule, 
     headless: true, args: ['--disable-background-networking', '--disable-component-update', '--disable-sync'],
   })
   let context
+  let page
   try {
     const blockedRequests = []
     const pageErrors = []
     context = await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'no-preference' })
-    await context.route('**/*', route => {
+    await context.route('**/*', async route => {
       const url = new URL(route.request().url())
-      if (url.origin === origin) return route.continue()
+      if (url.origin === origin) {
+        // Express's absolute SPA fallback rejects hidden checkout directories.
+        // Both versions receive the same static index, before timed warmup.
+        if (route.request().resourceType() === 'document') {
+          const response = await route.fetch({ url: `${origin}/index.html` })
+          if (response.status() !== 200) throw new Error('Synthetic application index is unavailable.')
+          return route.fulfill({ response })
+        }
+        return route.continue()
+      }
       blockedRequests.push({ origin: url.origin, pathname: url.pathname })
       return route.abort('blockedbyclient')
     })
@@ -30,7 +40,7 @@ export async function captureRun({ origin, fixture, viewport, playwrightModule, 
       blockedRequests.push({ kind: 'websocket' })
       socket.close()
     })
-    const page = await context.newPage()
+    page = await context.newPage()
     page.on('pageerror', error => pageErrors.push(error.message.slice(0, 500)))
     await page.goto(`${origin}/projects/${fixture.projectId}/workspaces/${fixture.canvases[0].id}`)
     await settleCanvas(page, fixture.canvases[0], fixture.nodeCount, fixture.cableCount)
@@ -119,6 +129,12 @@ export async function captureRun({ origin, fixture, viewport, playwrightModule, 
       surfaces,
       authentication: 'Standard staging policy disables authentication; this run does not certify owner setup.',
     }
+  } catch (error) {
+    if (page) {
+      if (screenshotPath) await page.screenshot({ path: screenshotPath.replace(/\.png$/, '-failure.png') })
+      console.error((await page.locator('body').innerText()).slice(-6000))
+    }
+    throw error
   } finally {
     await context?.close()
     await browser.close()
