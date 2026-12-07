@@ -78,7 +78,7 @@
     },
     "packages/viewer-react": {
       "name": "@homelab-inventory/viewer-react",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "dependencies": {
         "@homelab-inventory/viewer-model": "0.1.1",
         "@xyflow/react": "13.0.3",

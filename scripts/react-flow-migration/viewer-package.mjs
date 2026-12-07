@@ -41,7 +41,7 @@ try {
   run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--cache', join(root, 'npm-cache')])
   const tree = JSON.parse(run('npm', ['ls', '@xyflow/react', 'react', 'react-dom', '@homelab-inventory/viewer-model', '--json']))
   const viewer = JSON.parse(await readFile(join(root, 'node_modules/@homelab-inventory/viewer-react/package.json'), 'utf8'))
-  assert.equal(viewer.version, '0.1.2')
+  assert.equal(viewer.version, '0.2.0')
   assert.equal(viewer.dependencies['@xyflow/react'], '13.0.3')
   const flow = JSON.parse(await readFile(join(root, 'node_modules/@xyflow/react/package.json'), 'utf8'))
   assert.equal(flow.version, '13.0.3')

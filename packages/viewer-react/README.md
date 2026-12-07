@@ -20,9 +20,9 @@ do not import private application components or recreate the viewer styles.
 
 The Canvas uses XYFlow only for pan, zoom, fit, centering, and selection. It does not include drag and drop, editing, route calculation, workers, persistence, API clients, or authentication.
 
-## Canvas Style Compatibility (Unreleased)
+## Canvas Style Compatibility (0.2.0)
 
-The local v13 migration pins React Flow to `13.0.3`. The viewer explicitly keeps
+Version 0.2.0 pins React Flow to `13.0.3`. The viewer explicitly keeps
 light colors regardless of the operating system preference and does not elevate
 selected edges. Its fit button preserves v12 framing: numeric padding `0.14`
 becomes approximately `6.14035%` on each side, not `14%` or `0.14px`.
@@ -49,20 +49,25 @@ Absent, unknown, or mismatched targets leave the viewport unchanged. Pointer,
 wheel, or keyboard input cancels pending centering. Leaving the initial view
 discards the request; returning does not center again. Later prop changes do not
 create another entry request. Remount for a new share entry. The workbook can
-wait for its initial view model before forwarding the request.
+wait for its initial view model before forwarding the request. If a mobile
+Inspector hides the canvas, focus waits for visible dimensions without polling.
 
 Public optional props accept explicit `undefined`, including consumers using
 TypeScript `exactOptionalPropertyTypes`. Package verification compiles a
 standalone consumer against the actual packed source, without local declarations.
-These local changes have not been published under the existing package version.
-The candidate retains viewer-model `0.1.1` and the unchanged Share Contract v1
+Version 0.2.0 retains viewer-model `0.1.1` and the unchanged Share Contract v1
 fixtures. Consumers must resolve one React Flow `13.0.3` copy per bundle, with
-matching React/React DOM 19 versions. An authorized future publication must use
-a new viewer package version; LabGD must pin that exact published version in
-both its web and renderer consumers. Do not install these local changes as
-published `0.1.2` or add production `file:` dependencies.
+matching React/React DOM 19 versions. LabGD must pin `0.2.0` in both its web and
+renderer consumers after verifying the publication receipt. Published `0.1.2`
+remains the v12 artifact. Do not add production `file:` dependencies.
 
 ## Versioning
+
+Version 0.2.0 migrates the renderer to React Flow 13.0.3, restores cable anchors,
+adds optional one-time deep-link focus, and supports strict optional-property
+typechecking. Existing share payloads, IDs, viewports, and intents remain unchanged.
+Existing shares do not need republishing. Offline consumers must bundle the public
+CSS and hydrate through public exports to render measured canvas nodes and cables.
 
 Version 0.1.2 raises the React Flow dependency floor to 12.12.1 for reviewed
 selection and observer cleanup fixes. The viewer contract and viewer-model

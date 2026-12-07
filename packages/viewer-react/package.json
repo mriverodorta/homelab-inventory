@@ -1,6 +1,6 @@
 {
   "name": "@homelab-inventory/viewer-react",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Read-only React viewers for Homelab Inventory shares.",
   "license": "MIT",
   "type": "module",

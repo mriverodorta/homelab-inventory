@@ -48,7 +48,7 @@ Recheck its current source before implementation if another chat advances it.
 | Component | Tested value | Policy |
 | --- | --- | --- |
 | React Flow | `13.0.3` | One exact resolved copy per consumer bundle |
-| Local viewer-react manifest | `0.1.2` | Unpublished v13 source; not the published 0.1.2 artifact |
+| Local viewer-react manifest | `0.2.0` | Approved publication candidate; final receipt still required |
 | viewer-model | `0.1.1` | Unchanged |
 | share-contract | `0.1.0` | Unchanged; Share Contract v1 fixtures |
 | catalog-protocol | `0.2.1` | Unchanged |
@@ -64,7 +64,7 @@ checksum. The temporary tarball was removed after verification. Subsequent
 initial-focus and strict-type fixes changed the candidate source. This historical
 checksum must not be used as a receipt for the current or published artifact.
 
-**Viewer 0.2.0 is proposed and awaits publication approval. No new npm integrity value is asserted.**
+**The user approved viewer 0.2.0 publication after validation. No new npm integrity value is asserted until publication is verified.**
 Published viewer-react 0.1.2 remains the existing v12 consumer package. Do not
 overwrite it, label the local v13 source as that published artifact, or install
 the migration through a production `file:`, workspace, Git, or tarball dependency.

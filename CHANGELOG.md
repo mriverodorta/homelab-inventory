@@ -22,6 +22,8 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ### Maintenance
 
+- Prepare the approved viewer-react 0.2.0 package with exact React Flow 13.0.3 and viewer-model 0.1.1 dependencies. Preserve all persisted share contracts and verify strict consumer types and packed-browser behavior before publication.
+
 - Begin the compatibility-first migration to exact React Flow 13.0.3 pins in the application and shared viewer. Add real-library coverage for changesets, geometry updates, parking/reactivation, and StrictMode cleanup. Keep existing callback pass-through and persisted contracts unchanged; visual, interaction, and performance certification remains pending before release.
 
 ## [0.17.4] - 2026-12-06
