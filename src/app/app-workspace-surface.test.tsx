@@ -15,7 +15,7 @@ vi.mock('@/components/lazy-workbench-canvas', () => ({
   WorkbenchCanvas: () => <main data-testid="canvas" />,
 }))
 
-vi.mock('@/components/workbook/systems-workspace', () => ({
+vi.mock('@/components/lazy-systems-workspace', () => ({
   SystemsWorkspace: () => <main data-testid="systems-workspace" />,
 }))
 

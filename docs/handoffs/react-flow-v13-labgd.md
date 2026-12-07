@@ -6,10 +6,12 @@ Date: 2026-12-07
 
 **Review-only handoff. Package publication, consumer certification, and deployment remain blocked.**
 
-The user authorized Task 7 documentation after Task 6 verification. This does
-not waive the failed application bundle gate. The application canvas graph is
-474,402 gzip bytes against its unchanged 460,800-byte limit. Reduce the graph
-and repeat affected checks before publication readiness. Do not raise the limit.
+The user authorized Task 7 documentation after Task 6 verification, then
+authorized the application bundle repair while LabGD prepared its review.
+The repaired application canvas graph is 431,913 gzip bytes against its
+unchanged 460,800-byte limit. The Systems graph includes its new lazy entry
+and passes at 353,771 bytes against 358,400 bytes. No limit increased.
+See the verification report's bundle budget follow-up for the repeated checks.
 
 LabGD can review these requirements and prepare its implementation plan now.
 Do not interpret this document as authorization to publish npm packages, update
@@ -17,7 +19,7 @@ production consumers, push images, or deploy either application.
 
 Three gates remain separate:
 
-1. Application certification, including the unresolved canvas bundle budget.
+1. Application certification: source and bundle checks pass; image certification remains required before push or deployment.
 2. Explicitly authorized publication of a new, verified viewer package version.
 3. LabGD's independent validation of that exact published package in both consumers.
 
@@ -165,12 +167,20 @@ saved viewports, resource IDs, and the existing view/intents contract.
   topology, assignments, three cache rows, rendered paths, and saved viewport.
 - Isolated runtimes created zero external-service identities and attempted zero
   unexpected browser/backend requests. No production integrations were used.
-- **Failed:** canvas route bundle budget, as stated above.
+- **Repaired:** canvas route bundle budget. Systems no longer loads during
+  Canvas startup. Full tests, build/typecheck, 36 interaction scenarios, actual
+  desktop/mobile chunk-loading checks, and the restart checkpoint pass again.
 - **Not run:** application dual-architecture image/Scout/Trivy certification.
   It remains mandatory before main/stable push or deployment.
 
 These results do not certify LabGD authentication, its existing React pair,
 protected pages, deep links, SSR previews, or production deployment.
+
+LabGD reported preparation commit `a17f9cb66787a00f475ad0cd6b49589882398311`.
+Its report identifies unresolved offline CSS/SSR preview rendering and asks
+whether deep-link selection must also center the shared canvas. This application
+bundle repair changes neither shared-viewer behavior nor that requirement.
+Resolve those consumer findings before claiming coordinated release readiness.
 
 ## Separate Package Publication Protocol
 

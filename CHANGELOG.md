@@ -6,6 +6,8 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+- Defer the Systems workspace and table dependencies until Systems opens. Preserve the existing retryable loading boundary and warm canvas behavior. Charge the lazy Systems chunk to its own route budget without increasing any bundle limit.
+
 ### Fixed
 
 - Keep cable paths visible and selectable in the read-only shared canvas during the React Flow 13 migration. Verify the actual packed viewer in desktop/mobile full-page and embed layouts without changing share contracts or published package versions.

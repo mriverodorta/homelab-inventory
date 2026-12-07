@@ -915,6 +915,7 @@ const RELEASE_0_17_4_DETAILS: UnreleasedReleaseNotes = {
 export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
+    'Load the Systems table only when opening Systems, reducing canvas startup downloads while preserving table controls and warm canvas navigation.',
     'Keep shared-canvas cable paths visible and selectable while preserving read-only behavior and existing share data during the canvas-library upgrade.',
     'Keep active and parked canvases synchronized with external changes, ignore delayed updates from previous canvases, and preserve movement Undo/Redo.',
     'Keep canvas and shared-viewer framing and appearance unchanged during the canvas-library upgrade. Stop delayed selection centering after a canvas switch or manual pan.',

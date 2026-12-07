@@ -4,13 +4,14 @@ Date: 2026-12-06. Scope: implementation-plan Task 6 only.
 
 ## Status
 
-**Not release-ready.** The candidate canvas route exceeds the existing bundle
-budget. Task 6 verification is finished, but certification is blocked on that
-failure. All 60 performance runs, 36 interaction scenarios, and the runtime
-restart checkpoint passed.
+**Application bundle blocker resolved; coordinated release remains gated.**
+The bundle budget follow-up below passes the unchanged limits. The original
+Task 6 failure remains recorded as historical evidence. All 60 original
+performance runs passed. The follow-up repeats all 36 interaction scenarios
+and the runtime restart checkpoint successfully.
 Task 7 documentation was authorized separately on 2026-12-07. Its
-[review-only LabGD handoff](../handoffs/react-flow-v13-labgd.md) preserves this
-failed gate. Package publication, container certification, and deployments have
+[review-only LabGD handoff](../handoffs/react-flow-v13-labgd.md) preserves the
+separate approval gates. Package publication, container certification, and deployments have
 not started. No application or package version changed in this task.
 
 ## Sources and measurement policy
@@ -88,7 +89,7 @@ Builds used verified prebuilt WASM through the existing artifact workflow.
 Final lint, migration, public-package, release-note, and bundle checks repeated
 after the browser checkpoints; the bundle check failed again as expected.
 
-## Bundle failure
+## Original Task 6 Bundle Failure
 
 | Metric | v12 | v13 | Existing limit |
 | --- | ---: | ---: | ---: |
@@ -248,7 +249,7 @@ the builder while preserving Docker volumes.
 - All 19 Docker volumes remain. No volume or unrelated container was deleted.
 
 No push, package publication, release, deployment, or production-service change
-occurred. The next required work is reducing the canvas loading graph below its
+occurred. At that checkpoint, the next required work was reducing the canvas loading graph below its
 existing budget, then repeating the affected checks. Task 7 documentation does
 not convert this failed certification into release readiness.
 
@@ -277,3 +278,79 @@ A local-only `react-flow-v13/task7-verification/artifact-manifest.json` records
 the documentation commit and retained-path audit in the chat visualization tree.
 Shared Docker cache (9.52 GB, 4.451 GB reported reclaimable) and all 19 volumes
 were unrelated to this documentation task and were not modified.
+
+## Bundle Budget Follow-up
+
+The user authorized this repair while LabGD performed its independent preparation.
+The starting application commit was `e0459284c3bf121fa6e99290c90c30a7a16f189b`.
+
+Module inspection found that `AppWorkspaceSurface` imported `SystemsWorkspace`
+statically. Every Canvas startup therefore loaded Systems table features even
+when Systems was never opened. The repair uses the existing retryable lazy
+surface helper for Systems. It changes no table behavior, engine logic, schema,
+dependency version, shared package, or persisted data.
+
+The bundle checker now explicitly includes `systems-workspace` in the Systems
+route and requires that lazy boundary. This prevents an apparent improvement
+that merely stops measuring required Systems code. All numerical limits remain
+unchanged. An emitted-module audit found zero Systems workspace or TanStack
+table-core modules in the final Canvas graph.
+
+| Metric | Fresh pre-fix build | Final build | Existing limit |
+| --- | ---: | ---: | ---: |
+| Canvas route gzip bytes | 474,427 | 431,913 | 460,800 |
+| Canvas requests | 22 | 27 | 58 |
+| Systems route gzip | 341.22 KiB | 345.48 KiB | 350 KiB |
+| Systems requests | 12 | 20 | 48 |
+| Total JavaScript chunks | 65 | 73 | 105 |
+
+Canvas saves 42,514 gzip bytes (41.52 KiB, 8.96%) and has 28,887 bytes of
+budget headroom. Code splitting increases requests and slightly increases the
+Systems graph; both remain within their unchanged limits. Initial JavaScript
+is 436,636 raw / 132,173 gzip bytes and passes. Measurements use Bun 1.3.14,
+including its gzip implementation, consistently before and after the repair.
+The fresh baseline differs slightly from the earlier detached-build receipt;
+the before/after comparison above uses this checkout, not mixed gzip runtimes.
+
+Verification:
+
+- The new deferred-load regression failed before the repair and passed afterward.
+  It proves Canvas does not evaluate the Systems module, selection callbacks
+  survive, and a round trip reuses the loaded module.
+- Focused lazy-surface, Systems layout, and inspector suites: 18 tests passed.
+- Bundle analysis: six tests passed, including route accounting and eager
+  regression coverage.
+- Frozen install, lint (existing warnings), complete `bun run test`, full
+  build/typecheck, all 39 migration checks, package audit, release-note checks,
+  and all 268 public-package tests passed. The full test supervisor reported
+  successful Vitest and Bun families in 30.02s and 42.46s respectively.
+- Actual Chromium: all 18 interaction scenarios passed at both 1440x900 and
+  390x844. Warm navigation sent zero worker commands. No unexpected requests
+  or page errors occurred.
+- Additional production-build browser checks at both sizes proved zero Systems
+  chunk requests on Canvas startup, one on first Systems entry, none on a warm
+  return, and one on a cold direct Systems load. Real table rows rendered.
+  Screenshots confirmed the unchanged desktop and mobile table layout.
+- Two-lifetime restart proof passed. Topology and assignments, three exact
+  route-cache rows, three rendered cable paths, and viewport
+  `{x:48,y:-24,zoom:0.65}` remained unchanged. Restart wrote no route cache.
+- Every runtime used synthetic data, centralized staging settings, loopback
+  sandboxing, and identity absence checks. No production service was contacted.
+- The initial browser attempt stopped because the cleaned Agent artifact was
+  absent. The existing pinned Agent 0.3.4 artifact was restored and verified
+  before all successful browser runs. No check was bypassed.
+
+The existing 60-run performance comparison was not repeated for this lazy-import
+repair. The interaction and restart checks above verify the affected behavior;
+they are not new quantitative heap or latency claims. No container/security
+gate ran because this task does not prepare a push or deployment.
+
+The local compact receipt is `react-flow-v13/bundle-budget/evidence.json` under
+this chat's visualization directory. Temporary browser scripts, screenshots,
+databases, generated Agent/WASM files, `dist`, Rust target, and Vite caches are
+removed after verification. Docker resources and volumes remain untouched.
+
+LabGD reported separate consumer findings at preparation commit
+`a17f9cb66787a00f475ad0cd6b49589882398311`: offline CSS/SSR preview rendering
+needs work, and deep-link centering semantics need clarification. This repair
+does not certify those consumers or authorize npm publication or deployment.

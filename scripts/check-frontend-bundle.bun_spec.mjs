@@ -32,6 +32,7 @@ function fixture({ entrySize = 100, sharedSize = 50, lazySize = 25 } = {}) {
     'assets/inventory-sidebar.js': 'i'.repeat(lazySize),
     'assets/mobile-inventory.js': 'j'.repeat(lazySize),
     'assets/App.js': 'k'.repeat(lazySize),
+    'assets/systems-workspace.js': 'l'.repeat(lazySize),
   }
   for (const [file, contents] of Object.entries(files)) {
     writeFileSync(path.join(root, file), contents)
@@ -52,6 +53,7 @@ function fixture({ entrySize = 100, sharedSize = 50, lazySize = 25 } = {}) {
         'src/components/inventory-sidebar.tsx',
         'src/components/mobile-inventory-sheet.tsx',
         'src/App.tsx',
+        'src/components/workbook/systems-workspace.tsx',
       ],
     },
     '_shared.js': { file: 'assets/shared.js' },
@@ -64,6 +66,7 @@ function fixture({ entrySize = 100, sharedSize = 50, lazySize = 25 } = {}) {
     'src/components/inventory-sidebar.tsx': { file: 'assets/inventory-sidebar.js', isDynamicEntry: true },
     'src/components/mobile-inventory-sheet.tsx': { file: 'assets/mobile-inventory.js', isDynamicEntry: true },
     'src/App.tsx': { file: 'assets/App.js', isDynamicEntry: true, imports: ['_shared.js'] },
+    'src/components/workbook/systems-workspace.tsx': { file: 'assets/systems-workspace.js', isDynamicEntry: true, imports: ['_shared.js'] },
   }
 
   return { root, manifest }
@@ -79,10 +82,25 @@ describe('frontend bundle analysis', () => {
       'assets/index.js',
       'assets/shared.js',
     ])
-    expect(report.asyncChunks).toHaveLength(9)
+    expect(report.asyncChunks).toHaveLength(10)
     expect(report.errors).toEqual([])
-    expect(report.routeGraphs.systems.requests).toBe(3)
+    expect(report.routeGraphs.systems.requests).toBe(4)
     expect(report.routeGraphs.canvas.requests).toBe(6)
+  })
+
+  test('charges the Systems chunk to Systems but not the Canvas route', () => {
+    const { root, manifest } = fixture()
+    const before = analyzeFrontendBundle({ manifest, assetsRoot: root })
+    writeFileSync(path.join(root, 'assets/systems-workspace.js'), 'systems table logic '.repeat(1000))
+    const after = analyzeFrontendBundle({ manifest, assetsRoot: root })
+
+    expect(after.routeGraphs.systems.gzipBytes).toBeGreaterThan(before.routeGraphs.systems.gzipBytes)
+    expect(after.routeGraphs.canvas.gzipBytes).toBe(before.routeGraphs.canvas.gzipBytes)
+    // An eager regression must count the chunk again, not hide it from the budget.
+    manifest['src/App.tsx'].imports.push('src/components/workbook/systems-workspace.tsx')
+    const eager = analyzeFrontendBundle({ manifest, assetsRoot: root })
+    expect(eager.routeGraphs.canvas.gzipBytes).toBeGreaterThan(after.routeGraphs.canvas.gzipBytes)
+    expect(eager.missingLazyLabels).toEqual([])
   })
 
   test('reports gzip size independently from raw size', () => {

@@ -10,7 +10,7 @@ export const DEFAULT_BUNDLE_LIMITS = Object.freeze({
   maxJavaScriptChunks: 105,
   routeGraphs: {
     systems: {
-      roots: ['src/App.tsx'],
+      roots: ['src/App.tsx', 'systems-workspace'],
       maxRequests: 48,
       maxGzipBytes: 350 * 1024,
     },
@@ -26,6 +26,7 @@ export const DEFAULT_BUNDLE_LIMITS = Object.freeze({
     },
   },
   requiredLazyLabels: [
+    'systems-workspace',
     'workbench-canvas',
     'dnd-workspace',
     'inventory-sidebar',

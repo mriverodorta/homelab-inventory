@@ -9,7 +9,7 @@ import {
 } from '@/components/lazy-app-surfaces'
 import { CanvasSurfacePool } from '@/app/canvas-surface-pool'
 import { PortConnectionPreviewOverlay } from '@/app/port-connection-preview-overlay'
-import { SystemsWorkspace } from '@/components/workbook/systems-workspace'
+import { SystemsWorkspace } from '@/components/lazy-systems-workspace'
 import type { WorkbenchCanvasProps } from '@/components/workbench-canvas-contract'
 import type { WorkspaceSummary } from '@/lib/workbook-api'
 import type { ProjectState } from '@/types/inventory'
