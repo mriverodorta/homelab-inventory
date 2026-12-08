@@ -4,14 +4,14 @@ Date: 2026-12-07
 
 ## Status and Authorization
 
-**Viewer-react 0.2.0 is published and independently verified. LabGD adoption is authorized; production deployment remains a separate gate.**
+**Viewer-react 0.2.1 is published and independently verified. LabGD adoption and local certification are authorized; production deployment remains a separate gate.**
 
 Consumer verification found a strict typing failure when both
 `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` are enabled in
 TypeScript 5.9.2. The source now explicitly checks for an initial focus target.
 The packed-consumer regression checks both compiler versions with those settings.
-Do not deploy 0.2.0. A separately approved immutable patch and verified receipt
-must replace the consumer pin before certification can pass.
+Do not deploy 0.2.0. Use the approved 0.2.1 patch and its verified receipt.
+The 0.2.0 receipt remains unchanged as historical publication evidence.
 
 The user authorized Task 7 documentation after Task 6 verification, then
 authorized the application bundle repair while LabGD prepared its review.
@@ -23,13 +23,13 @@ See the verification report's bundle budget follow-up for the repeated checks.
 The user subsequently authorized continuous coordinated migration work. LabGD
 completed offline-preview preparation while the application completed initial focus
 and strict actual-package type verification. The user approved 0.2.0 publication
-and continued LabGD integration. Use the [verified receipt](react-flow-v13-viewer-0.2.0.json)
+and then approved the strict-compatibility patch 0.2.1. Use the [verified receipt](react-flow-v13-viewer-0.2.1.json)
 to update local consumer pins. This does not authorize production changes or Git pushes.
 
 Three gates remain separate:
 
-1. Application certification: source and bundle checks pass; image certification remains required before push or deployment.
-2. Completed: explicitly authorized viewer 0.2.0 publication and downloaded-byte verification.
+1. Application certification passed at source `9b905249e63c935f15d84081dd83ba2f2fe20fd4`, including both architecture image gates with zero Scout/Trivy findings.
+2. Completed: explicitly authorized viewer 0.2.1 publication and downloaded-byte verification.
 3. LabGD's independent validation of that exact published package in both consumers.
 
 Production rollout requires separate operator authorization after all three pass.
@@ -55,7 +55,7 @@ Recheck its current source before implementation if another chat advances it.
 | Component | Tested value | Policy |
 | --- | --- | --- |
 | React Flow | `13.0.3` | One exact resolved copy per consumer bundle |
-| Published viewer-react | `0.2.0` | Verified npm receipt, exact consumer pins required |
+| Published viewer-react | `0.2.1` | Verified npm receipt, exact consumer pins required |
 | viewer-model | `0.1.1` | Unchanged |
 | share-contract | `0.1.0` | Unchanged; Share Contract v1 fixtures |
 | catalog-protocol | `0.2.1` | Unchanged |
@@ -71,9 +71,9 @@ checksum. The temporary tarball was removed after verification. Subsequent
 initial-focus and strict-type fixes changed the candidate source. This historical
 checksum must not be used as a receipt for the current or published artifact.
 
-**Publication is verified against source commit `cf389d4db00c6d3d07933d8943b5cc6f4c7e6c77`.**
-The downloaded npm tarball is 10,245 bytes with 11 allowlisted files. SHA-256:
-`d46f92f767381e6164d66ae47bfb3d484625351df3b8be50f69fc6872b7f83c3`.
+**Publication is verified against source commit `9b905249e63c935f15d84081dd83ba2f2fe20fd4`.**
+The downloaded npm tarball is 10,401 bytes with 11 allowlisted files. SHA-256:
+`30601aea2df3a9f974729b1038c5003073f5d04a31cc2874b30877e718eeb57b`.
 The machine-readable receipt records npm's actual URL, SHA-512 SRI, SHA-1,
 complete file list, and dependency pins. Every file matched the committed source.
 Published viewer-react 0.1.2 remains the existing v12 consumer package. Do not
@@ -214,12 +214,12 @@ release readiness.
 
 ## Separate Package Publication Protocol
 
-The application chat owns the following future steps. They require explicit
-package-publication authorization and a resolved application bundle gate.
+The application chat owns this publication protocol. It completed these steps
+for 0.2.1 after explicit authorization and a resolved application bundle gate.
 
 1. Verify current npm versions and obtain approval for an unused viewer version.
-   Version 0.2.0 is proposed for the additive initialFocus API and React Flow major
-   migration. Do not reuse 0.1.2 or guess availability.
+   Version 0.2.0 introduced initialFocus and React Flow 13; version 0.2.1 corrected
+   strict consumer typing. Do not reuse any published version or guess availability.
 2. Update `packages/viewer-react/package.json`, root `bun.lock` workspace metadata,
    `scripts/check-share-packages.mjs` expected versions,
    `scripts/check-share-packages.test.mjs`, package README, and affected release

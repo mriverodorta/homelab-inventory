@@ -451,8 +451,11 @@ The user approved publication of viewer-react 0.2.1. Source commit:
 artifact used by both strict compiler checks and all eight browser cases.
 Archive SHA-256:
 `30601aea2df3a9f974729b1038c5003073f5d04a31cc2874b30877e718eeb57b`.
-The 10,401-byte archive contains 11 files. npm browser authorization remains
-pending; this candidate evidence is not a publication receipt.
+The 10,401-byte archive contains 11 files. npm browser authorization succeeded.
+After npm processing completed, the downloaded archive matched every byte,
+SHA-512 SRI, SHA-256, SHA-1, dependency pin, and committed source file.
+The [verified publication receipt](../handoffs/react-flow-v13-viewer-0.2.1.json)
+records the actual npm URL. LabGD received this receipt for independent adoption.
 
 Version-specific verification passed again: frozen installation, lint with
 existing warnings, full build, all 39 migration checks, public-package audit,
@@ -482,4 +485,5 @@ No Git push, Docker publication, deployment, or Docker-volume deletion occurred.
 
 Task image cleanup completed. A targeted cache cleanup reclaimed 4.217 GB and
 preserved all 102 pre-existing cache records. The 195 task-created cache records
-were removed. LabGD image certification remains pending its corrected package.
+were removed. LabGD image certification is now authorized against the corrected
+published package. Production rollout still requires separate approval.

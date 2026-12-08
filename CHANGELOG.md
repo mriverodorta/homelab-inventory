@@ -26,7 +26,7 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 - Publish and verify viewer-react 0.2.0 with exact React Flow 13.0.3 and viewer-model 0.1.1 dependencies. Preserve all persisted share contracts and verify strict consumer types, packed-browser behavior, and downloaded npm bytes against the committed source.
 
-- Prepare the approved viewer-react 0.2.1 patch for LabGD's strict consumer settings, retaining the immutable 0.2.0 publication receipt and unchanged application version.
+- Publish and independently verify viewer-react 0.2.1 for LabGD's strict consumer settings, retaining the immutable 0.2.0 publication receipt and unchanged application version.
 
 - Begin the compatibility-first migration to exact React Flow 13.0.3 pins in the application and shared viewer. Add real-library coverage for changesets, geometry updates, parking/reactivation, and StrictMode cleanup. Keep existing callback pass-through and persisted contracts unchanged; visual, interaction, and performance certification remains pending before release.
 
