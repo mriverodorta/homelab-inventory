@@ -4,7 +4,7 @@ Date: 2026-12-07
 
 ## Status and Authorization
 
-**Viewer-react 0.2.1 is published and independently verified. LabGD adoption and local certification are authorized; production deployment remains a separate gate.**
+**Viewer-react 0.2.1 is published and independently verified. Application and LabGD local certification passed. Production push and deployment still require separate approval.**
 
 Consumer verification found a strict typing failure when both
 `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` are enabled in
@@ -30,9 +30,16 @@ Three gates remain separate:
 
 1. Application certification passed at source `9b905249e63c935f15d84081dd83ba2f2fe20fd4`, including both architecture image gates with zero Scout/Trivy findings.
 2. Completed: explicitly authorized viewer 0.2.1 publication and downloaded-byte verification.
-3. LabGD's independent validation of that exact published package in both consumers.
+3. Completed: LabGD independently validated that exact package in both consumers at `39c46ec0d0f521e2c884bad2dcae6c5f81df7f71`. Documentation commit: `66071f3b32cb8bb3025bb39a9d2cb26fa46a95a6`.
 
 Production rollout requires separate operator authorization after all three pass.
+
+All three local gates now pass. LabGD recorded 429 passing unit tests, 39 passing
+PostgreSQL integration tests, eight passing browser cases, and five passing
+renderer cases on the host and both container architectures. Its four images
+passed boot checks and zero-finding Scout/Trivy scans. AMD64 ran through Docker
+Desktop emulation on the ARM64 Mac, not a native AMD64 host. See the verification
+report's final consumer certification section for exact image identities and limits.
 
 ## Repositories and Evidence
 
@@ -200,17 +207,17 @@ saved viewports, resource IDs, and the existing view/intents contract.
 - **Repaired:** canvas route bundle budget. Systems no longer loads during
   Canvas startup. Full tests, build/typecheck, 36 interaction scenarios, actual
   desktop/mobile chunk-loading checks, and the restart checkpoint pass again.
-- **Not run:** application dual-architecture image/Scout/Trivy certification.
-  It remains mandatory before main/stable push or deployment.
+- **Passed subsequently:** application dual-architecture image/Scout/Trivy
+  certification at source `9b905249e63c935f15d84081dd83ba2f2fe20fd4`.
+  Final release preparation must preserve the mandatory pre-push gate.
 
 These results do not certify LabGD authentication, its existing React pair,
 protected pages, deep links, SSR previews, or production deployment.
 
 LabGD reported preparation commit `a17f9cb66787a00f475ad0cd6b49589882398311`.
 Its report identified unresolved offline CSS/SSR preview rendering and missing
-deep-link centering. Both are now under coordinated local implementation using
-the semantics above. Resolve and verify those findings before claiming coordinated
-release readiness.
+deep-link centering. Both findings are now resolved and locally certified using
+the semantics above. Production certification remains a separate rollout step.
 
 ## Separate Package Publication Protocol
 

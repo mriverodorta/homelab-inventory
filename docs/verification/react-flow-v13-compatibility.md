@@ -487,3 +487,65 @@ Task image cleanup completed. A targeted cache cleanup reclaimed 4.217 GB and
 preserved all 102 pre-existing cache records. The 195 task-created cache records
 were removed. LabGD image certification is now authorized against the corrected
 published package. Production rollout still requires separate approval.
+
+## Final LabGD Consumer Certification
+
+LabGD independently completed local certification against published viewer-react
+0.2.1. Implementation commit: `39c46ec0d0f521e2c884bad2dcae6c5f81df7f71`.
+Documentation commit: `66071f3b32cb8bb3025bb39a9d2cb26fa46a95a6`.
+The application chat reviewed the local JSON receipt and confirmed the clean
+LabGD worktree. Its receipt is
+`HomelabInventoryShare/runtime-status/viewer-021-certification-20261207.json`.
+Its committed report is
+`docs/superpowers/plans/2026-12-07-react-flow-v13-consumer-preparation.md`
+inside that repository.
+
+Both consumers pin viewer-react 0.2.1 and React Flow 13.0.3. LabGD independently
+verified all three archive hashes and all 11 files against the publication source.
+Actual published types pass strict, exactOptionalPropertyTypes, and
+noUncheckedIndexedAccess without declaration shadows. Emitted web and renderer
+bundles each contain one exact React, React DOM, React Flow, viewer-model, and
+viewer-react instance. The existing React/React DOM 19.2.8 pair remains unchanged.
+
+Validation evidence:
+
+- Frozen install, lint/typecheck, web/embed/renderer builds, and Compose validation passed.
+- 429 unit tests passed, with 40 environment-dependent skips and zero failures.
+- Nine real synthetic PostgreSQL gates passed: 39 tests and 808 assertions.
+- All 24 migration files validated. Repeated migrations, permission boundaries,
+  and synthetic identity persistence across restart passed.
+- Eight full/embed, desktop/mobile, light/dark browser cases passed. They cover
+  mobile Inspector closure, initial focus, saved viewport restoration, read-only
+  controls, unknown targets, zoom limits, and protected synthetic transport.
+- Five actual renderer cases passed on the host and both image architectures.
+  Container canvas output contains two visible nodes, one cable, and 1,436 sampled
+  non-background pixels. Protected output contains zero scripts. Renderer page
+  requests and unexpected browser requests remained zero.
+
+Local certification image identities:
+
+| Image | Digest | Boot | Scout / Trivy |
+| --- | --- | --- | --- |
+| API amd64 | `sha256:5f832e1e7383e3471f1d0a16b567d41b31be9ee95c9aedaf45c79adb6b278818` | Passed | Zero / zero |
+| API arm64 | `sha256:cfd33704e7504de9fe43bc6edd9e57e98b8a5d934c18a739a3a9f98c412bf992` | Passed | Zero / zero |
+| Renderer amd64 | `sha256:4557bac3c61864c4d5e7b97c00ac6be4ff36d8239aee4024c0f81fbed91d3564` | Passed | Zero / zero |
+| Renderer arm64 | `sha256:316889c88b77fa5af12322f2adf1fae15878a5e9260eefe3fbfb6cc33694d4e2` | Passed | Zero / zero |
+
+Scout 1.29.0 and Trivy 0.76.2 included every severity without exclusions.
+API probes covered health, exact package evidence, Ed25519 signing, npm HTTPS,
+and synthetic PostgreSQL. AMD64 ran through Docker Desktop on the ARM64 Mac;
+this is not native AMD64-host certification. Protected browser tests used
+synthetic intercepted responses, not production end-to-end authentication.
+No production LabGD, Registry, Cloudflare, or SkyArk operation occurred.
+
+LabGD removed 129 task cache records and reclaimed 6.424 GB. It preserved all
+102 baseline cache records and all 19 Docker volumes. Candidate/tool images,
+temporary databases, browser artifacts, and generated outputs were removed.
+Its repository is 314 MiB, including 300 MiB dependencies and 428 KiB receipts.
+Pre-existing Docker build cache remains 9.52 GB.
+
+Local implementation, npm publication, and both consumers' certification are
+complete. Neither repository was pushed or deployed. Application version remains
+0.17.4. Production rollout requires explicit approval, matched backup verification,
+rollback evidence, and final release gates. Existing shares need no republishing;
+wire contracts, database schemas, Registry artifacts, and persistent IDs are unchanged.
