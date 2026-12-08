@@ -443,3 +443,43 @@ The corrected candidate still uses local manifest version 0.2.0 pending explicit
 It is not the published 0.2.0 archive and must never replace that immutable
 receipt. Repeat version-dependent verification before publishing the patch.
 Container certification and production rollout remain pending.
+
+## Approved 0.2.1 Candidate and Application Images
+
+The user approved publication of viewer-react 0.2.1. Source commit:
+`9b905249e63c935f15d84081dd83ba2f2fe20fd4`. Two final packs matched the exact
+artifact used by both strict compiler checks and all eight browser cases.
+Archive SHA-256:
+`30601aea2df3a9f974729b1038c5003073f5d04a31cc2874b30877e718eeb57b`.
+The 10,401-byte archive contains 11 files. npm browser authorization remains
+pending; this candidate evidence is not a publication receipt.
+
+Version-specific verification passed again: frozen installation, lint with
+existing warnings, full build, all 39 migration checks, public-package audit,
+288 public-package tests, and the complete application test supervisor
+(Vitest 31.59s, Bun 43.45s). Bundle limits remain unchanged.
+
+The application container gate passed on both architectures with the same source
+commit. These are local certification images, not deployed release images:
+
+| Platform | Image index digest | Scout | Trivy |
+| --- | --- | --- | --- |
+| linux/amd64 | `sha256:2641c87435e08740147ef54b4a98bb909b6ca1237016bff1dd4bab22816d7284` | Zero findings | Zero findings |
+| linux/arm64 | `sha256:1b659701dea45d15f99242cd8a0845314e3bb11abd76b784d5d70d0e93548ecb` | Zero findings | Zero findings |
+
+All severity levels were included, without suppression or unfixed-finding
+exclusions. Both staging and demo passed health, SQLite capability, and external
+identity-absence checks. Staging passed API origin-boundary checks. All four
+application runtime containers used `--network none`, explicit integration-disable
+flags, and temporary `/data`; no production application integration was reachable.
+The Agent installer smoke used its synthetic loopback server and passed rollback,
+replacement, upgrade, and identity preservation assertions.
+
+The first image gate stopped because the local Go compiler was absent. A temporary
+Go 1.26.11 compiler was downloaded and verified against its official SHA-256.
+The unchanged gate then completed successfully. No application version changed.
+No Git push, Docker publication, deployment, or Docker-volume deletion occurred.
+
+Task image cleanup completed. A targeted cache cleanup reclaimed 4.217 GB and
+preserved all 102 pre-existing cache records. The 195 task-created cache records
+were removed. LabGD image certification remains pending its corrected package.
