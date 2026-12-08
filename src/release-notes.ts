@@ -912,7 +912,7 @@ const RELEASE_0_17_4_DETAILS: UnreleasedReleaseNotes = {
   notes: [],
 }
 
-export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+const RELEASE_0_17_5_DETAILS: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
     'Shared-viewer deep links can center their initial canvas item once at the saved zoom. Ordinary selection keeps the viewport unchanged, and user input cancels pending centering.',
@@ -925,8 +925,14 @@ export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   notes: [
     'Publish the React Flow 13 shared viewer for coordinated LabGD adoption, with unchanged share contracts and no need to republish existing shares.',
     'Preserve shared-viewer compatibility with strict consumer compiler settings, including absent initial focus targets.',
-    'Begin the compatibility-first React Flow 13 migration for the application and shared viewer. Visual, interaction, and performance verification remains required before release.',
+    'Upgrade the application and shared viewer to React Flow 13.0.3 after desktop/mobile interaction, saved-state, performance, and isolated image verification.',
   ],
+}
+
+export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+  highlights: [],
+  fixes: [],
+  notes: [],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {
@@ -1455,6 +1461,13 @@ const RELEASE_0_2_1_DETAILS: UnreleasedReleaseNotes = {
 }
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
+  {
+    version: '0.17.5',
+    date: '2026-12-07',
+    channel: 'release',
+    title: 'Canvas compatibility and shared-viewer reliability',
+    ...RELEASE_0_17_5_DETAILS,
+  },
   {
     version: '0.17.4',
     date: '2026-12-06',

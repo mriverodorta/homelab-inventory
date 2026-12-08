@@ -6,6 +6,10 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+## [0.17.5] - 2026-12-07
+
+### Performance
+
 - Defer the Systems workspace and table dependencies until Systems opens. Preserve the existing retryable loading boundary and warm canvas behavior. Charge the lazy Systems chunk to its own route budget without increasing any bundle limit.
 
 ### Fixed
@@ -14,7 +18,7 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 - Add optional one-time initial item focus to the shared viewer, preserving saved zoom and ordinary selection behavior. Cancel pending focus on user input or view departure. Compile the actual packed public API with strict optional-property checking instead of consumer-local declarations.
 
-- Keep cable paths visible and selectable in the read-only shared canvas during the React Flow 13 migration. Verify the actual packed viewer in desktop/mobile full-page and embed layouts without changing share contracts or published package versions.
+- Keep cable paths visible and selectable in the read-only shared canvas during the React Flow 13 migration. Verify the actual packed viewer in desktop/mobile full-page and embed layouts without changing share contracts.
 
 - Deliver scoped canvas commits to the correct SSE subscribers and refresh parked canvases after missed patches or canonical saves. Preserve store subscriptions across restore while replacing stale engine handles. Ignore delayed older patches, reject reloads from a previous canvas, and retain movement Undo/Redo without falling back to full workspace saves.
 
@@ -26,9 +30,9 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 - Publish and verify viewer-react 0.2.0 with exact React Flow 13.0.3 and viewer-model 0.1.1 dependencies. Preserve all persisted share contracts and verify strict consumer types, packed-browser behavior, and downloaded npm bytes against the committed source.
 
-- Publish and independently verify viewer-react 0.2.1 for LabGD's strict consumer settings, retaining the immutable 0.2.0 publication receipt and unchanged application version.
+- Publish and independently verify viewer-react 0.2.1 for LabGD's strict consumer settings, retaining the immutable 0.2.0 publication receipt.
 
-- Begin the compatibility-first migration to exact React Flow 13.0.3 pins in the application and shared viewer. Add real-library coverage for changesets, geometry updates, parking/reactivation, and StrictMode cleanup. Keep existing callback pass-through and persisted contracts unchanged; visual, interaction, and performance certification remains pending before release.
+- Complete the compatibility-first migration to exact React Flow 13.0.3 pins in the application and shared viewer. Add real-library coverage for changesets, geometry updates, parking/reactivation, and StrictMode cleanup. Preserve existing callback pass-through and persisted contracts after visual, interaction, performance, and isolated image certification.
 
 ## [0.17.4] - 2026-12-06
 
