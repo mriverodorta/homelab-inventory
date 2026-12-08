@@ -55,13 +55,19 @@ Inspector hides the canvas, focus waits for visible dimensions without polling.
 Public optional props accept explicit `undefined`, including consumers using
 TypeScript `exactOptionalPropertyTypes`. Package verification compiles a
 standalone consumer against the actual packed source, without local declarations.
-Version 0.2.0 retains viewer-model `0.1.1` and the unchanged Share Contract v1
+It also enables `noUncheckedIndexedAccess` under TypeScript 5.9.2 and the
+application compiler. Absent initial focus targets remain null.
+Version 0.2.1 retains viewer-model `0.1.1` and the unchanged Share Contract v1
 fixtures. Consumers must resolve one React Flow `13.0.3` copy per bundle, with
-matching React/React DOM 19 versions. LabGD must pin `0.2.0` in both its web and
+matching React/React DOM 19 versions. LabGD must pin `0.2.1` in both its web and
 renderer consumers after verifying the publication receipt. Published `0.1.2`
 remains the v12 artifact. Do not add production `file:` dependencies.
 
 ## Versioning
+
+Version 0.2.1 fixes strict consumer typing when an initial view or focus target
+is absent. It preserves the 0.2.0 API and runtime behavior. Consumers with
+unchecked-index checking must use this patch rather than 0.2.0.
 
 Version 0.2.0 migrates the renderer to React Flow 13.0.3, restores cable anchors,
 adds optional one-time deep-link focus, and supports strict optional-property

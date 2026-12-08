@@ -66,11 +66,11 @@ describe('public package publication audit', () => {
 
   test('requires the approved v13 viewer version instead of reusing the published v12 version', () => {
     const manifest = {
-      name: '@homelab-inventory/viewer-react', version: '0.2.0', type: 'module',
+      name: '@homelab-inventory/viewer-react', version: '0.2.1', type: 'module',
       files: ['src', 'README.md', 'LICENSE'], publishConfig: { access: 'public' },
     }
     expect(() => assertPublicPackageManifest(manifest)).not.toThrow()
-    expect(() => assertPublicPackageManifest({ ...manifest, version: '0.1.2' })).toThrow('version 0.2.0')
+    expect(() => assertPublicPackageManifest({ ...manifest, version: '0.2.0' })).toThrow('version 0.2.1')
   })
 
   for (const forbidden of [
