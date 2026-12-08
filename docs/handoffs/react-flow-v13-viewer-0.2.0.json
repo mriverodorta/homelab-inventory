@@ -1,0 +1,26 @@
+{
+  "name": "@homelab-inventory/viewer-react",
+  "version": "0.2.0",
+  "implementationCommit": "cf389d4db00c6d3d07933d8943b5cc6f4c7e6c77",
+  "sha1": "97649c457ab923bdadf7249722bff686abf9e90e",
+  "sha256": "d46f92f767381e6164d66ae47bfb3d484625351df3b8be50f69fc6872b7f83c3",
+  "integrity": "sha512-AQGANYfXHfr+hvrYAb8uAOc2yLpp1l+yv4oiKdICaBvyibDZn4yvwspzBSH/w+4oir1HOOjSdZS8+RXfPelMbA==",
+  "files": 11,
+  "fileList": [
+    "LICENSE", "README.md", "package.json", "src/canvas-framing.ts",
+    "src/canvas-initial-focus.ts", "src/canvas-viewer.tsx", "src/index.ts",
+    "src/share-inspector.tsx", "src/systems-viewer.tsx", "src/viewer.css",
+    "src/workbook-viewer.tsx"
+  ],
+  "dependencies": {
+    "@homelab-inventory/viewer-model": "0.1.1",
+    "@xyflow/react": "13.0.3",
+    "lucide-react": "^1.66.0"
+  },
+  "peerDependencies": { "react": ">=19 <20", "react-dom": ">=19 <20" },
+  "tarball": "https://registry.npmjs.org/@homelab-inventory/viewer-react/-/viewer-react-0.2.0.tgz",
+  "published": true,
+  "verifiedAt": "2026-12-08T00:09:02.257Z",
+  "verifiedSource": true,
+  "archiveBytes": 10245
+}

@@ -23,6 +23,19 @@ const workbook: SharedWorkbookModel = {
 const props = { model: workbook, viewModels: { view_canvas: canvas, view_systems: systems }, onIntent: vi.fn() }
 
 describe('workbook entry focus', () => {
+  it.each([undefined, null])('keeps an absent entry target disabled (%s)', (initialFocus) => {
+    const { rerender } = render(<SharedWorkbookViewer {...props} initialFocus={initialFocus} />)
+    expect(captured.props?.initialFocus).toBeNull()
+    rerender(<SharedWorkbookViewer {...props} initialFocus={focus} />)
+    expect(captured.props?.initialFocus).toBeNull()
+  })
+
+  it('does not capture a target without an initial view descriptor', () => {
+    const { rerender } = render(<SharedWorkbookViewer {...props} model={{ ...workbook, views: [] }} initialFocus={focus} />)
+    rerender(<SharedWorkbookViewer {...props} initialFocus={focus} />)
+    expect(captured.props?.initialFocus).toBeNull()
+  })
+
   it('retains the entry target while the initial model loads, independently of selection', () => {
     const { rerender } = render(<SharedWorkbookViewer {...props} viewModels={{}} initialFocus={focus} />)
     rerender(<SharedWorkbookViewer {...props} initialFocus={focus} selectedItemId="another_item" />)

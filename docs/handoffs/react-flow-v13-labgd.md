@@ -4,7 +4,14 @@ Date: 2026-12-07
 
 ## Status and Authorization
 
-**Coordinated local implementation is authorized. Package publication and production deployment require their separate approval gates.**
+**Viewer-react 0.2.0 is published and independently verified. LabGD adoption is authorized; production deployment remains a separate gate.**
+
+Consumer verification found a strict typing failure when both
+`noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` are enabled in
+TypeScript 5.9.2. The source now explicitly checks for an initial focus target.
+The packed-consumer regression checks both compiler versions with those settings.
+Do not deploy 0.2.0. A separately approved immutable patch and verified receipt
+must replace the consumer pin before certification can pass.
 
 The user authorized Task 7 documentation after Task 6 verification, then
 authorized the application bundle repair while LabGD prepared its review.
@@ -14,15 +21,15 @@ and passes at 353,771 bytes against 358,400 bytes. No limit increased.
 See the verification report's bundle budget follow-up for the repeated checks.
 
 The user subsequently authorized continuous coordinated migration work. LabGD
-is implementing offline previews while the application adds initial deep-link
-focus and strict actual-package type verification. Published pins remain unchanged.
-Do not interpret this document as authorization to publish npm packages, update
-production consumers, push images, or deploy either application.
+completed offline-preview preparation while the application completed initial focus
+and strict actual-package type verification. The user approved 0.2.0 publication
+and continued LabGD integration. Use the [verified receipt](react-flow-v13-viewer-0.2.0.json)
+to update local consumer pins. This does not authorize production changes or Git pushes.
 
 Three gates remain separate:
 
 1. Application certification: source and bundle checks pass; image certification remains required before push or deployment.
-2. Explicitly authorized publication of a new, verified viewer package version.
+2. Completed: explicitly authorized viewer 0.2.0 publication and downloaded-byte verification.
 3. LabGD's independent validation of that exact published package in both consumers.
 
 Production rollout requires separate operator authorization after all three pass.
@@ -48,7 +55,7 @@ Recheck its current source before implementation if another chat advances it.
 | Component | Tested value | Policy |
 | --- | --- | --- |
 | React Flow | `13.0.3` | One exact resolved copy per consumer bundle |
-| Local viewer-react manifest | `0.2.0` | Approved publication candidate; final receipt still required |
+| Published viewer-react | `0.2.0` | Verified npm receipt, exact consumer pins required |
 | viewer-model | `0.1.1` | Unchanged |
 | share-contract | `0.1.0` | Unchanged; Share Contract v1 fixtures |
 | catalog-protocol | `0.2.1` | Unchanged |
@@ -64,7 +71,11 @@ checksum. The temporary tarball was removed after verification. Subsequent
 initial-focus and strict-type fixes changed the candidate source. This historical
 checksum must not be used as a receipt for the current or published artifact.
 
-**The user approved viewer 0.2.0 publication after validation. No new npm integrity value is asserted until publication is verified.**
+**Publication is verified against source commit `cf389d4db00c6d3d07933d8943b5cc6f4c7e6c77`.**
+The downloaded npm tarball is 10,245 bytes with 11 allowlisted files. SHA-256:
+`d46f92f767381e6164d66ae47bfb3d484625351df3b8be50f69fc6872b7f83c3`.
+The machine-readable receipt records npm's actual URL, SHA-512 SRI, SHA-1,
+complete file list, and dependency pins. Every file matched the committed source.
 Published viewer-react 0.1.2 remains the existing v12 consumer package. Do not
 overwrite it, label the local v13 source as that published artifact, or install
 the migration through a production `file:`, workspace, Git, or tarball dependency.

@@ -405,3 +405,41 @@ and zero renderer network requests. Its published
 0.1.2 package still lacks the node anchors required for actual preview cables.
 Final consumer adoption awaits explicit approval and verification of a new npm
 version. Container certification and production deployment remain pending.
+
+## Published Package and Strict Consumer Correction
+
+Viewer-react 0.2.0 was published after explicit authorization and human npm
+approval. The downloaded archive matched all approved bytes and all 11 files
+from commit `cf389d4db00c6d3d07933d8943b5cc6f4c7e6c77`. Its immutable receipt is
+[`react-flow-v13-viewer-0.2.0.json`](../handoffs/react-flow-v13-viewer-0.2.0.json).
+
+LabGD then exposed a missing compiler-configuration gate: its
+`noUncheckedIndexedAccess` setting makes an empty workbook descriptor optional.
+Comparing two optional-chain values did not prove that the initial focus target
+existed. TypeScript 5.9.2 reported TS2322 in workbook-viewer.tsx. The regression
+reproduced that exact failure before an explicit presence guard and typed state
+fixed it. No consumer declaration shadows or relaxed settings were introduced.
+
+The packed-consumer harness now compiles with both TypeScript 5.9.2 and the
+application's TypeScript 7.0.2. Both enable strict, exactOptionalPropertyTypes,
+and noUncheckedIndexedAccess. DOM.Iterable explicitly supplies the browser API
+types required by viewer-model. This is a type-library declaration, not a
+relaxation of strictness.
+
+Corrected local candidate verification:
+
+- 19 focused focus tests passed, including absent targets and empty descriptors.
+- Complete application tests passed: Vitest 28.38s, Bun 42.07s.
+- All 288 public-package tests passed across 40 files.
+- Frozen install made no changes. Lint passed with existing warnings.
+- Full build/typecheck, release-note validation, and all 39 migration checks passed.
+- Canvas remains 421.78 KiB gzip / 27 requests; Systems 345.46 KiB / 20 requests.
+- Eight packed desktop/mobile, full/embed, light/dark browser cases passed again.
+- Browser and server remained loopback-isolated with no unexpected requests.
+
+The corrected candidate still uses local manifest version 0.2.0 pending explicit
+0.2.1 authorization. Its SHA-256 is
+`0fa50545d92145b29b36307d3fd06251524ec710ac5ec5cf46a2ea76a6e8fdbc`.
+It is not the published 0.2.0 archive and must never replace that immutable
+receipt. Repeat version-dependent verification before publishing the patch.
+Container certification and production rollout remain pending.

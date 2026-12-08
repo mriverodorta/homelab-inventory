@@ -36,6 +36,7 @@ try {
   const dependencies = { '@homelab-inventory/viewer-react': `file:./${pack.filename}`,
     '@homelab-inventory/viewer-model': '0.1.1', react: await installed('react'), 'react-dom': await installed('react-dom'),
     vite: await installed('vite'), typescript: await installed('typescript'),
+    'typescript-labgd': 'npm:typescript@5.9.2',
     '@types/react': await installed('@types/react'), '@types/react-dom': await installed('@types/react-dom') }
   await writeFile(join(root, 'package.json'), JSON.stringify({ name: 'synthetic-viewer-consumer', private: true, type: 'module', dependencies }))
   run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--cache', join(root, 'npm-cache')])
@@ -56,7 +57,12 @@ try {
   for (const name of ['react', 'react-dom']) {
     assert.equal(flowRequire.resolve(name), rootRequire.resolve(name))
   }
-  run(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), '--project', 'tsconfig.json'])
+  const strictTypeScriptVersions = {}
+  for (const compiler of ['typescript', 'typescript-labgd']) {
+    const version = JSON.parse(await readFile(join(root, 'node_modules', compiler, 'package.json'), 'utf8')).version
+    run(process.execPath, [join(root, 'node_modules', compiler, 'bin/tsc'), '--project', 'tsconfig.json'])
+    strictTypeScriptVersions[compiler] = version
+  }
   run(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'build'])
   await assertFreePort(8893)
   server = spawn('/usr/bin/sandbox-exec', ['-p', SANDBOX_POLICY, process.execPath,
@@ -79,7 +85,7 @@ try {
     child.once('error', no)
     child.once('exit', code => code === 0 ? yes() : no(new Error(`Viewer browser failed (${code}).`)))
   })
-  await writeFile(join(output, 'package.json'), JSON.stringify({ sha256, fixtureHashes, strictPublishedTypes: true,
+  await writeFile(join(output, 'package.json'), JSON.stringify({ sha256, fixtureHashes, strictPublishedTypes: true, strictTypeScriptVersions,
     files: pack.files.map(file => file.path), tree }, null, 2))
   console.log(JSON.stringify({ sha256, files: pack.files.length, flow: flow.version, packageVersion: viewer.version }))
 } finally {

@@ -42,7 +42,7 @@ export function SharedWorkbookViewer({
 }: SharedWorkbookViewerProps) {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const activeDescriptor = model.views.find((view) => view.publicViewId === activeViewId) ?? model.views[0]
-  const [entryFocus, setEntryFocus] = useState(() => initialFocus?.publicViewId === activeDescriptor?.publicViewId
+  const [entryFocus, setEntryFocus] = useState<ShareViewerInitialFocus | null>(() => initialFocus && initialFocus.publicViewId === activeDescriptor?.publicViewId
     ? { ...initialFocus } : null)
   if (entryFocus && entryFocus.publicViewId !== activeDescriptor?.publicViewId) setEntryFocus(null)
   const activeModel = activeDescriptor ? viewModels[activeDescriptor.publicViewId] : undefined

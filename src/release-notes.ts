@@ -923,7 +923,8 @@ export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
     'Canvas handle measurements now detect geometry changes even when the canvas library reuses its internal lookup, while parked canvases stop measurement subscriptions.',
   ],
   notes: [
-    'Prepare shared viewer 0.2.0 for coordinated LabGD adoption, with unchanged share contracts and no need to republish existing shares.',
+    'Publish the React Flow 13 shared viewer for coordinated LabGD adoption, with unchanged share contracts and no need to republish existing shares.',
+    'Preserve shared-viewer compatibility with strict consumer compiler settings, including absent initial focus targets.',
     'Begin the compatibility-first React Flow 13 migration for the application and shared viewer. Visual, interaction, and performance verification remains required before release.',
   ],
 }

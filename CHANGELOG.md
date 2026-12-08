@@ -10,6 +10,8 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ### Fixed
 
+- Guard absent shared-viewer focus targets explicitly. Verify actual package consumers with TypeScript 5.9.2 and the application compiler under strict optional-property and unchecked-index checking, without weakening LabGD compiler settings.
+
 - Add optional one-time initial item focus to the shared viewer, preserving saved zoom and ordinary selection behavior. Cancel pending focus on user input or view departure. Compile the actual packed public API with strict optional-property checking instead of consumer-local declarations.
 
 - Keep cable paths visible and selectable in the read-only shared canvas during the React Flow 13 migration. Verify the actual packed viewer in desktop/mobile full-page and embed layouts without changing share contracts or published package versions.
@@ -22,7 +24,7 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ### Maintenance
 
-- Prepare the approved viewer-react 0.2.0 package with exact React Flow 13.0.3 and viewer-model 0.1.1 dependencies. Preserve all persisted share contracts and verify strict consumer types and packed-browser behavior before publication.
+- Publish and verify viewer-react 0.2.0 with exact React Flow 13.0.3 and viewer-model 0.1.1 dependencies. Preserve all persisted share contracts and verify strict consumer types, packed-browser behavior, and downloaded npm bytes against the committed source.
 
 - Begin the compatibility-first migration to exact React Flow 13.0.3 pins in the application and shared viewer. Add real-library coverage for changesets, geometry updates, parking/reactivation, and StrictMode cleanup. Keep existing callback pass-through and persisted contracts unchanged; visual, interaction, and performance certification remains pending before release.
 

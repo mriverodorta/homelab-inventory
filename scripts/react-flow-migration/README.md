@@ -182,6 +182,11 @@ Dependency installation can access npm, but the static server and browser run
 under the loopback-only macOS sandbox. No application backend, external-service
 identity, account, or share is created.
 
+Before browser verification, the actual packed public exports compile with both
+the application's installed TypeScript and LabGD's TypeScript 5.9.2. Both use
+`strict`, `exactOptionalPropertyTypes`, and `noUncheckedIndexedAccess`, without
+local declaration shadows. The evidence records both compiler versions.
+
 Eight browser cases cover full/embed at 1440x900 and 390x844 under light/dark OS
 preferences. They check actual node/connection selection, clear/fit intents,
 Delete/Backspace/arrow keys, non-draggable nodes, wheel and native Ctrl+wheel
