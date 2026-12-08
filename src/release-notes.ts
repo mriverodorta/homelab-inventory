@@ -1464,14 +1464,14 @@ export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
     version: '0.17.5',
     date: '2026-12-07',
-    channel: 'release',
+    channel: 'latest',
     title: 'Canvas compatibility and shared-viewer reliability',
     ...RELEASE_0_17_5_DETAILS,
   },
   {
     version: '0.17.4',
     date: '2026-12-06',
-    channel: 'latest',
+    channel: 'release',
     title: 'Glob matcher cache security update',
     ...RELEASE_0_17_4_DETAILS,
   },
