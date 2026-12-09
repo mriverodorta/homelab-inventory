@@ -8,7 +8,7 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ### Security
 
-- Rebuild bundled Linux and FreeBSD agents with digest-pinned Go 1.26.12, including the December HTTP and MIME security fixes. Preserve Agent 0.3.4 and its source revision. Update the toolchain regression to reject the superseded Go 1.26.11 pin.
+- Rebuild bundled Linux and FreeBSD agents with digest-pinned Go 1.27.5, including the December JSON, HTTP, and MIME security fixes. Go 1.26.12 still triggers CVE-2026-97050 in the all-severity container gate; use the advisory's fixed 1.27.5 release without scanner exclusions. Preserve Agent 0.3.4 and its source revision, and update the pinned-toolchain regression.
 
 ### Maintenance
 

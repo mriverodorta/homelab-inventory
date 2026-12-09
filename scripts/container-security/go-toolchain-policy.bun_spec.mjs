@@ -12,11 +12,11 @@ const releases = [
 ]
 
 describe('Go agent toolchain security policy', () => {
-  test('the repository builder includes the December 2026 Go security fixes', () => {
+  test('the repository builder includes the December 2026 Go and JSON security fixes', () => {
     const source = readFileSync(new URL('../../docker/agent-artifact.Dockerfile', import.meta.url), 'utf8')
-    const securityReleases = [{ version: 'go1.26.12', stable: true }, { version: 'go1.26.11', stable: true }]
-    expect(assertCurrentGoToolchain({ dockerfile: source, releases: securityReleases }).pinned.version).toBe('1.26.12')
-    expect(() => assertCurrentGoToolchain({ dockerfile: dockerfile('1.26.11'), releases: securityReleases })).toThrow('Go 1.26.12 is the latest')
+    const securityReleases = [{ version: 'go1.27.5', stable: true }, { version: 'go1.27.4', stable: true }, { version: 'go1.26.12', stable: true }]
+    expect(assertCurrentGoToolchain({ dockerfile: source, releases: securityReleases }).pinned.version).toBe('1.27.5')
+    expect(() => assertCurrentGoToolchain({ dockerfile: dockerfile('1.27.4'), releases: securityReleases })).toThrow('Go 1.27.5 is the latest')
   })
 
   test('accepts the latest stable patch in the pinned minor line', () => {
