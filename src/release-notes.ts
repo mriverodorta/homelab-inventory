@@ -931,8 +931,13 @@ const RELEASE_0_17_5_DETAILS: UnreleasedReleaseNotes = {
 
 export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   highlights: [],
-  fixes: [],
-  notes: [],
+  fixes: [
+    'Rebuild bundled agents with Go 1.26.12 to include the latest HTTP and MIME security fixes, without changing the agent version or enrollment settings.',
+    'Update cache and CSS class-merging dependencies for corrected cache cleanup, expiry handling, and styling conflict resolution.',
+  ],
+  notes: [
+    'Update Vite, its React plugin, and Vitest together while preserving the existing canvas library, shared-package versions, and saved data formats.',
+  ],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {

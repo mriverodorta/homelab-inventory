@@ -6,6 +6,14 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+### Security
+
+- Rebuild bundled Linux and FreeBSD agents with digest-pinned Go 1.26.12, including the December HTTP and MIME security fixes. Preserve Agent 0.3.4 and its source revision. Update the toolchain regression to reject the superseded Go 1.26.11 pin.
+
+### Maintenance
+
+- Apply reviewed Dependabot updates #113-#117: tailwind-merge 3.7.3, Vite 8.4.1, lru-cache 11.5.4, Vite React plugin 6.3.1, and Vitest 5.1.2. Retain existing React Flow, shared-package, and persistence contracts. Include maintainer-reviewed release notes for the runtime dependency changes.
+
 ## [0.17.5] - 2026-12-07
 
 ### Performance

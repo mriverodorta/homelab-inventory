@@ -28,6 +28,36 @@ describe('MemoryCacheStore', () => {
     expect(cache.get('small')).toEqual({ value: 1 })
   })
 
+  test('replaces an entry with exact byte accounting and only its current tags', () => {
+    const cache = new MemoryCacheStore({ maxBytes: 1024 })
+    cache.set('item:1', { value: 'old' }, { tags: ['old', 'shared'] })
+    cache.set('item:2', false, { tags: ['shared'] })
+    const replacement = { value: 'new value with a different size' }
+    cache.set('item:1', replacement, { tags: ['new', 'shared', 'new'] })
+
+    expect(cache.diagnostics()).toMatchObject({
+      entries: 2,
+      bytes: Buffer.byteLength(JSON.stringify(replacement)) + Buffer.byteLength('false'),
+      evictions: 0,
+    })
+    expect(cache.invalidateTags(['old'])).toBe(0)
+    expect(cache.get('item:1')).toEqual(replacement)
+    expect(cache.get('item:2')).toBe(false)
+    expect(cache.invalidateTags(['new', 'shared'])).toBe(2)
+    expect(cache.invalidateTags(['new', 'shared'])).toBe(0)
+    expect(cache.diagnostics()).toMatchObject({ entries: 0, bytes: 0 })
+  })
+
+  test('removes evicted entries from the tag index without deleting newer entries', () => {
+    const cache = new MemoryCacheStore({ maxBytes: 8 })
+    cache.set('old', 'aaaa', { tags: ['old', 'shared'] })
+    cache.set('new', 'bbbb', { tags: ['new', 'shared'] })
+    expect(cache.invalidateTags(['old'])).toBe(0)
+    expect(cache.get('new')).toBe('bbbb')
+    expect(cache.invalidateTags(['shared'])).toBe(1)
+    expect(cache.diagnostics()).toMatchObject({ entries: 0, bytes: 0, evictions: 1 })
+  })
+
   test('expires entries and invalidates all keys carrying a tag', async () => {
     const cache = new MemoryCacheStore({ maxBytes: 1024 })
     cache.set('workspace:1', { id: 1 }, { tags: ['project:1', 'workspace:1'] })
