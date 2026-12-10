@@ -929,7 +929,7 @@ const RELEASE_0_17_5_DETAILS: UnreleasedReleaseNotes = {
   ],
 }
 
-export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+const RELEASE_0_17_6_DETAILS: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
     'Rebuild bundled agents with Go 1.27.5 to include the latest JSON, HTTP, and MIME security fixes, without changing the agent version or enrollment settings.',
@@ -938,6 +938,12 @@ export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   notes: [
     'Update Vite, its React plugin, and Vitest together while preserving the existing canvas library, shared-package versions, and saved data formats.',
   ],
+}
+
+export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+  highlights: [],
+  fixes: [],
+  notes: [],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {
@@ -1467,9 +1473,16 @@ const RELEASE_0_2_1_DETAILS: UnreleasedReleaseNotes = {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.17.6',
+    date: '2026-12-10',
+    channel: 'latest',
+    title: 'Agent security and dependency maintenance',
+    ...RELEASE_0_17_6_DETAILS,
+  },
+  {
     version: '0.17.5',
     date: '2026-12-07',
-    channel: 'latest',
+    channel: 'release',
     title: 'Canvas compatibility and shared-viewer reliability',
     ...RELEASE_0_17_5_DETAILS,
   },
