@@ -5,7 +5,7 @@ import { createServer } from 'node:net'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ISOLATED_RUNTIME_ENVIRONMENT } from '../../server/external-access-policy.mjs'
-import { assertFreePort, assertLoopbackOrigin, assertNoIdentities, repositoryRoot, reserveTaskRoot, runtimeEnvironment, sandboxCommand } from './local-runtime.mjs'
+import { assertFreePort, assertLoopbackOrigin, assertNoIdentities, repositoryRoot, reserveTaskRoot, runtimeEnvironment, sandboxCommand, taskParent } from './local-runtime.mjs'
 
 const roots = []
 afterEach(async () => { for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }) })
@@ -39,10 +39,12 @@ describe('migration runtime isolation', () => {
   })
 
   test('rejects occupied ports and existing or non-task paths', async () => {
-    const root = `/private/tmp/hli-rf13-policy-${randomUUID()}`
+    const root = join(taskParent, `hli-rf13-policy-${randomUUID()}`)
     roots.push(root)
     await reserveTaskRoot(root)
     await expect(reserveTaskRoot(root)).rejects.toThrow()
+    await expect(reserveTaskRoot(join(root, 'hli-rf13-nested'))).rejects.toThrow()
+    await expect(reserveTaskRoot(join(taskParent, 'other-task'))).rejects.toThrow()
     await expect(reserveTaskRoot(join(repositoryRoot, 'data'))).rejects.toThrow()
     const server = createServer()
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
@@ -51,7 +53,7 @@ describe('migration runtime isolation', () => {
   })
 
   test('detects external identities before runtime launch', async () => {
-    const root = `/private/tmp/hli-rf13-identity-${randomUUID()}`
+    const root = join(taskParent, `hli-rf13-identity-${randomUUID()}`)
     roots.push(root)
     await reserveTaskRoot(root)
     await mkdir(join(root, 'data/sharing'), { recursive: true })
@@ -60,7 +62,7 @@ describe('migration runtime isolation', () => {
   })
 
   test.skipIf(process.platform !== 'darwin')('blocks fetch and DNS before dispatch and raw outbound sockets at the OS boundary', async () => {
-    const root = `/private/tmp/hli-rf13-network-${randomUUID()}`
+    const root = join(taskParent, `hli-rf13-network-${randomUUID()}`)
     roots.push(root)
     await reserveTaskRoot(root)
     const env = runtimeEnvironment(join(root, 'data'), 8891)
@@ -84,7 +86,7 @@ describe('migration runtime isolation', () => {
   })
 
   test.skipIf(process.platform !== 'darwin')('binds Bun HTTP listeners to literal loopback, not all interfaces', async () => {
-    const root = `/private/tmp/hli-rf13-bind-${randomUUID()}`
+    const root = join(taskParent, `hli-rf13-bind-${randomUUID()}`)
     roots.push(root)
     await reserveTaskRoot(root)
     const env = runtimeEnvironment(join(root, 'data'), 8891)

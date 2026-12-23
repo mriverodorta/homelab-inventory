@@ -6,6 +6,11 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+### Maintenance
+
+- Update React Flow to 13.1.0 in the application and local shared viewer, React Query to 5.108.7, Recharts to 3.11.3, and tar-stream to 3.3.0. Published viewer packages and saved data formats remain unchanged.
+- Update jsdom to 31.3.0 and both pinned CodeQL actions to 4.39.6. Resolve the React Flow fixture directory from the canonical system `/tmp` on Linux and macOS while keeping browser runs sandboxed on macOS.
+
 ## [0.17.6] - 2026-12-10
 
 ### Security

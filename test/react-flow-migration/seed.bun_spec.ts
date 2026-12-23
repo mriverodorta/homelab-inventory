@@ -5,13 +5,13 @@ import { join } from 'node:path'
 import { seedFixture } from '../../scripts/react-flow-migration/seed'
 import { openManagedDatabase } from '../../server/persistence/sqlite/database'
 import { SqliteHomelabInventoryStore } from '../../server/persistence/sqlite-store'
-import { assertNoIdentities } from '../../scripts/react-flow-migration/local-runtime.mjs'
+import { assertNoIdentities, taskParent } from '../../scripts/react-flow-migration/local-runtime.mjs'
 
 const roots: string[] = []
 afterEach(async () => { for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }) })
 
 test('seeds four current-schema canvases and refuses to overwrite the fixture', async () => {
-  const root = `/private/tmp/hli-rf13-seed-${randomUUID()}`
+  const root = join(taskParent, `hli-rf13-seed-${randomUUID()}`)
   roots.push(root)
   const receipt = await seedFixture(root, 'small')
   const core = await openManagedDatabase({ filePath: join(receipt.dataDir, 'databases/homelab-inventory.sqlite'), schemaName: 'core' })
@@ -36,7 +36,7 @@ test('seeds four current-schema canvases and refuses to overwrite the fixture', 
 }, 30_000)
 
 test('persists independent assignment identities and fixed components in every interaction canvas', async () => {
-  const root = `/private/tmp/hli-rf13-seed-${randomUUID()}`
+  const root = join(taskParent, `hli-rf13-seed-${randomUUID()}`)
   roots.push(root)
   const receipt = await seedFixture(root, 'interaction')
   const core = await openManagedDatabase({ filePath: join(receipt.dataDir, 'databases/homelab-inventory.sqlite'), schemaName: 'core' })

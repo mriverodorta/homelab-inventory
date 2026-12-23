@@ -1,11 +1,14 @@
 import { spawn } from 'node:child_process'
+import { realpathSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { access, mkdir, readFile, readdir, realpath, lstat } from 'node:fs/promises'
-import { resolve, join, relative } from 'node:path'
+import { basename, dirname, resolve, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ISOLATED_RUNTIME_ENVIRONMENT, EXTERNAL_IDENTITY_PATHS } from '../../server/external-access-policy.mjs'
 
 export const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url))
+// /tmp resolves to /private/tmp on macOS and /tmp on Linux CI.
+export const taskParent = realpathSync('/tmp')
 // No DNS or outbound traffic is allowed. Literal loopback traffic is the only exception.
 export const SANDBOX_POLICY = '(version 1)(allow default)(deny network-outbound)(deny network-inbound)(allow network-outbound (remote ip "localhost:*"))(allow network-inbound (local ip "localhost:*"))(allow network-inbound (local unix-socket))'
 
@@ -39,15 +42,17 @@ export async function assertNoIdentities(dataDir) {
   }
 }
 
-export async function reserveTaskRoot(root) {
+function assertTaskRoot(root) {
   const absolute = resolve(root)
-  const parent = await realpath(resolve(absolute, '..'))
-  const temporary = await realpath('/private/tmp')
-  if (parent !== temporary || !absolute.split('/').at(-1).startsWith('hli-rf13-')) {
-    throw new Error('Use a new /private/tmp/hli-rf13-* task directory.')
+  if (absolute !== root || dirname(absolute) !== taskParent || !basename(absolute).startsWith('hli-rf13-')) {
+    throw new Error(`Use a new ${taskParent}/hli-rf13-* task directory.`)
   }
-  await mkdir(absolute, { mode: 0o700 })
-  return absolute
+}
+
+export async function reserveTaskRoot(root) {
+  assertTaskRoot(root)
+  await mkdir(root, { mode: 0o700 })
+  return root
 }
 
 export async function assertFreePort(port) {
@@ -57,7 +62,7 @@ export async function assertFreePort(port) {
 }
 
 export async function startLocalRuntime({ root, port, bun = process.execPath }) {
-  if (resolve(root, '..') !== '/private/tmp' || !root.split('/').at(-1).startsWith('hli-rf13-')) throw new Error('Invalid task root.')
+  assertTaskRoot(root)
   const env = runtimeEnvironment(join(root, 'data'), port)
   const receipt = JSON.parse(await readFile(join(root, 'fixture-receipt.json'), 'utf8'))
   if (receipt.kind !== 'synthetic-react-flow-migration' || receipt.dataDir !== env.DATA_DIR) throw new Error('Missing synthetic fixture receipt.')

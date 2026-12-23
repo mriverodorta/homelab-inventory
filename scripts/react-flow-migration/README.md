@@ -177,7 +177,7 @@ checks the file allowlist, and installs it only in a disposable consumer. The
 consumer imports public exports and exported CSS without Tailwind or private
 application modules. It copies the committed synthetic contract fixtures
 byte-for-byte. Exact React/React DOM versions match the application; the
-installed viewer must resolve React Flow `13.0.3` and viewer-model `0.1.1`.
+installed viewer must resolve React Flow `13.1.0` and viewer-model `0.1.1`.
 Dependency installation can access npm, but the static server and browser run
 under the loopback-only macOS sandbox. No application backend, external-service
 identity, account, or share is created.
