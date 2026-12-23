@@ -940,7 +940,7 @@ const RELEASE_0_17_6_DETAILS: UnreleasedReleaseNotes = {
   ],
 }
 
-export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+const RELEASE_0_17_7_DETAILS: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
     'Fix a security issue in the chart library dependency es-toolkit (CVE-2026-144776).',
@@ -949,6 +949,12 @@ export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
     'Update the canvas to React Flow 13.1.0, charts to Recharts 3.11.3, and data fetching to React Query 5.108.7. Saved canvas and share formats stay unchanged.',
     'Update archive handling to tar-stream 3.3.0 and refresh the test and code scanning tools.',
   ],
+}
+
+export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+  highlights: [],
+  fixes: [],
+  notes: [],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {
@@ -1478,9 +1484,16 @@ const RELEASE_0_2_1_DETAILS: UnreleasedReleaseNotes = {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.17.7',
+    date: '2026-12-23',
+    channel: 'latest',
+    title: 'Chart security and canvas maintenance',
+    ...RELEASE_0_17_7_DETAILS,
+  },
+  {
     version: '0.17.6',
     date: '2026-12-10',
-    channel: 'latest',
+    channel: 'release',
     title: 'Agent security and dependency maintenance',
     ...RELEASE_0_17_6_DETAILS,
   },

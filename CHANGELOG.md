@@ -6,6 +6,8 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+## [0.17.7] - 2026-12-23
+
 ### Security
 
 - Update the chart dependency es-toolkit to 1.54.0 to address CVE-2026-144776. Refresh transitive development dependencies for command handling, URL parsing, and HTTP requests. Pin esbuild to 0.28.2 to remove the legacy development server dependency from Drizzle's loader.
