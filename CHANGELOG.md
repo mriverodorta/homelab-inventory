@@ -6,6 +6,10 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+### Security
+
+- Update the chart dependency es-toolkit to 1.54.0 to address CVE-2026-144776. Refresh transitive development dependencies for command handling, URL parsing, and HTTP requests. Pin esbuild to 0.28.2 to remove the legacy development server dependency from Drizzle's loader.
+
 ### Maintenance
 
 - Update React Flow to 13.1.0 in the application and local shared viewer, React Query to 5.108.7, Recharts to 3.11.3, and tar-stream to 3.3.0. Published viewer packages and saved data formats remain unchanged.
