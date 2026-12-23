@@ -947,7 +947,7 @@ const RELEASE_0_17_7_DETAILS: UnreleasedReleaseNotes = {
   ],
   notes: [
     'Update the canvas to React Flow 13.1.0, charts to Recharts 3.11.3, and data fetching to React Query 5.108.7. Saved canvas and share formats stay unchanged.',
-    'Update archive handling to tar-stream 3.3.0 and refresh the test and code scanning tools.',
+    'Update archive handling to tar-stream 3.3.0 and refresh the test and code scanning tools. Preserve original image layers during Docker security scans.',
   ],
 }
 

@@ -228,7 +228,7 @@ async function addFile(pack, name, file) {
   })
 }
 
-export async function createDockerLoadArchive({ archive, candidateDigest, platform, image, output, workDirectory }) {
+export async function prepareDockerLoad({ archive, candidateDigest, platform, image, driverStatus, workDirectory }) {
   const projection = await readOciRuntimeProjection({ archive, candidateDigest, platform })
   const layers = await extractRuntimeLayers({
     archive,
@@ -236,6 +236,11 @@ export async function createDockerLoadArchive({ archive, candidateDigest, platfo
     diffIds: projection.identity.diffIds,
     directory: path.join(workDirectory, 'layers'),
   })
+  // Containerd can mislabel converted layers on export. Preserve the verified OCI blobs for scanners.
+  if (driverStatus?.some(([key, value]) => key === 'driver-type' && value === 'io.containerd.snapshotter.v1')) {
+    return { identity: projection.identity, input: archive }
+  }
+  const output = path.join(workDirectory, 'candidate.docker.tar')
   const configName = `${projection.identity.configDigest.slice(7)}.json`
   const layerNames = layers.map((layer) => `${layer.index}-${layer.diffId.slice(7)}/layer.tar`)
   const manifestBytes = Buffer.from(`${JSON.stringify([{
@@ -258,7 +263,7 @@ export async function createDockerLoadArchive({ archive, candidateDigest, platfo
   await addBuffer(pack, 'manifest.json', manifestBytes)
   pack.finalize()
   await finished
-  return projection.identity
+  return { identity: projection.identity, input: output }
 }
 
 export function verifyLoadedRuntimeIdentity({ candidate, identity, inspect, exportedIdentity }) {

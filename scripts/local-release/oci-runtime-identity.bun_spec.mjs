@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import tar from 'tar-stream'
 import { gzipSync } from 'node:zlib'
-import { createDockerLoadArchive, readOciRuntimeIdentity, verifyLoadedRuntimeIdentity } from './oci-runtime-identity.mjs'
+import { prepareDockerLoad, readOciRuntimeIdentity, verifyLoadedRuntimeIdentity } from './oci-runtime-identity.mjs'
 
 function digest(bytes) {
   return `sha256:${createHash('sha256').update(bytes).digest('hex')}`
@@ -84,13 +84,13 @@ async function tarBuffer(entries) {
   return Buffer.concat(chunks)
 }
 
-async function writeLoadableArchive() {
+async function writeLoadableArchive({ wrongDiffId = false } = {}) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'hli-oci-load-'))
   const archive = path.join(root, 'candidate.oci.tar')
   const layerBytes = await tarBuffer([['hello.txt', Buffer.from('verified layer')]])
   const compressedLayer = gzipSync(layerBytes)
   const layerDigest = digest(compressedLayer)
-  const diffId = digest(layerBytes)
+  const diffId = digest(wrongDiffId ? Buffer.from('wrong layer') : layerBytes)
   const configBytes = Buffer.from(JSON.stringify({
     architecture: 'arm64',
     os: 'linux',
@@ -230,19 +230,44 @@ describe('OCI runtime identity', () => {
     }
   })
 
+  test('containerd uses the original OCI archive only after validating layer diff IDs', async () => {
+    for (const wrongDiffId of [false, true]) {
+      const fixture = await writeLoadableArchive({ wrongDiffId })
+      try {
+        const result = prepareDockerLoad({
+          archive: fixture.archive,
+          candidateDigest: fixture.candidateDigest,
+          platform: 'linux/arm64',
+          image: 'candidate:test-arm64',
+          driverStatus: [['driver-type', 'io.containerd.snapshotter.v1']],
+          workDirectory: path.join(fixture.root, 'work'),
+        })
+        if (wrongDiffId) {
+          await expect(result).rejects.toThrow('diff-ID verification')
+        } else {
+          const { input, identity } = await result
+          expect(input).toBe(fixture.archive)
+          expect(identity.configDigest).toBe(fixture.configDigest)
+        }
+      } finally {
+        await fs.rm(fixture.root, { recursive: true, force: true })
+      }
+    }
+  })
+
   test('creates a Docker load archive while preserving config bytes and verified diff IDs', async () => {
     const fixture = await writeLoadableArchive()
-    const output = path.join(fixture.root, 'candidate.docker.tar')
     try {
-      const identity = await createDockerLoadArchive({
+      const { identity, input } = await prepareDockerLoad({
         archive: fixture.archive,
         candidateDigest: fixture.candidateDigest,
         platform: 'linux/arm64',
         image: 'candidate:test-arm64',
-        output,
+        driverStatus: [['Backing Filesystem', 'extfs']],
         workDirectory: path.join(fixture.root, 'work'),
       })
-      const entries = await readTarEntries(output)
+      expect(input).not.toBe(fixture.archive)
+      const entries = await readTarEntries(input)
       const manifest = JSON.parse(entries.get('manifest.json').toString('utf8'))
       expect(identity.configDigest).toBe(fixture.configDigest)
       expect(entries.get(`${fixture.configDigest.slice(7)}.json`)).toEqual(fixture.configBytes)

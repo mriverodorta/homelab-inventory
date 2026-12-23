@@ -3,7 +3,7 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { performance } from 'node:perf_hooks'
 import { startLocalRegistry, stopLocalRegistry } from './local-registry.mjs'
-import { createDockerLoadArchive, readOciRuntimeIdentity, verifyLoadedRuntimeIdentity } from './oci-runtime-identity.mjs'
+import { prepareDockerLoad, readOciRuntimeIdentity, verifyLoadedRuntimeIdentity } from './oci-runtime-identity.mjs'
 import { run } from './process.mjs'
 import { ensurePinnedOras } from './tools.mjs'
 
@@ -104,16 +104,17 @@ export async function loadOciCandidate(candidate, paths, { monotonicNow = () => 
     try {
       await fs.rm(loadRoot, { recursive: true, force: true })
       await fs.mkdir(loadRoot, { recursive: true, mode: 0o700 })
-      const dockerArchive = path.join(loadRoot, 'candidate.docker.tar')
-      identity = await createDockerLoadArchive({
+      const { stdout } = await run(['docker', 'info', '--format', '{{json .DriverStatus}}'], { capture: true, log: false })
+      const prepared = await prepareDockerLoad({
         archive: candidate.archive,
         candidateDigest: candidate.digest,
         platform: candidate.platform,
         image: candidate.image,
-        output: dockerArchive,
+        driverStatus: JSON.parse(stdout),
         workDirectory: loadRoot,
       })
-      await run(['docker', 'image', 'load', '--input', dockerArchive])
+      identity = prepared.identity
+      await run(['docker', 'image', 'load', '--input', prepared.input])
     } catch (error) {
       if (error?.code !== 'OCI_LAYER_COMPRESSION_UNSUPPORTED') throw error
       localLoadUnsupported = true
