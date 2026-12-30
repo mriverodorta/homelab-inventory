@@ -96,7 +96,7 @@
     "lru-cache": "11.5.4",
     "lucide-react": "^1.66.0",
     "openid-client": "^6.8.9",
-    "radix-ui": "^1.8.1",
+    "radix-ui": "^1.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "3.11.3",
