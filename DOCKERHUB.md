@@ -10,6 +10,7 @@ You can model servers, NAS devices, free-form PC builds, monitors, UPS systems, 
 - Live demo: https://demo.homelabinventory.com/
 - Source code: https://github.com/mriverodorta/homelab-inventory
 - Container image: https://hub.docker.com/r/mriverodorta/homelab-inventory
+- [Support development on Ko-fi](https://ko-fi.com/maikeldorta)
 
 ## Source Code
 

@@ -369,6 +369,8 @@ Read [SECURITY.md](SECURITY.md) before deploying outside localhost.
 
 Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
+If Homelab Inventory helps you manage your lab, you can [support development on Ko-fi](https://ko-fi.com/maikeldorta). Contributions help cover hosting and development costs.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
