@@ -963,12 +963,18 @@ const RELEASE_0_17_8_DETAILS: UnreleasedReleaseNotes = {
   ],
 }
 
-export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+const RELEASE_0_17_9_DETAILS: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [],
   notes: [
-    "Add optional Ko-fi links to About, Feedback, and What's New.",
+    "Find optional Ko-fi links in About, Feedback, and What's New. The app contacts Ko-fi only when you open a link.",
   ],
+}
+
+export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+  highlights: [],
+  fixes: [],
+  notes: [],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {
@@ -1498,9 +1504,16 @@ const RELEASE_0_2_1_DETAILS: UnreleasedReleaseNotes = {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
-    version: '0.17.8',
+    version: '0.17.9',
     date: '2026-12-30',
     channel: 'latest',
+    title: 'Optional project support',
+    ...RELEASE_0_17_9_DETAILS,
+  },
+  {
+    version: '0.17.8',
+    date: '2026-12-30',
+    channel: 'release',
     title: 'Authorization security and legacy inventory compatibility',
     ...RELEASE_0_17_8_DETAILS,
   },
