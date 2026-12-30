@@ -114,7 +114,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "autoprefixer": "^10.6.2",
     "drizzle-kit": "0.31.11",
     "jsdom": "^31.3.0",
