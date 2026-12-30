@@ -6,6 +6,10 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+### Added
+
+- Add optional Ko-fi links in Settings under About and Feedback, and in the What's New footer. The app loads no donation widget and sends no inventory data to Ko-fi.
+
 ## [0.17.8] - 2026-12-30
 
 ### Security

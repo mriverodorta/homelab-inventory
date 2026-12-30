@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react'
+import { Heart, Sparkles } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { KO_FI_LINK } from '@/lib/project-links'
 import { compareVersions, type ReleaseNoteEntry } from '@/release-notes'
 
 type WhatsNewDialogProps = {
@@ -54,7 +55,7 @@ export function WhatsNewDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden bg-[#fffdf8] p-0 text-[#20242c] sm:max-w-2xl">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden bg-[#fffdf8] p-0 text-[#20242c] sm:max-w-2xl">
         <DialogHeader className="border-b border-[#ded8ce] px-5 py-5">
           <div className="flex items-start gap-3">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1f2430] text-[#fff7e8]">
@@ -97,10 +98,16 @@ export function WhatsNewDialog({
           ))}
         </div>
 
-        <DialogFooter className="!mx-0 !mb-0 rounded-b-xl border-t border-[#ded8ce] bg-[#f5f0e8] px-5 py-4">
+        <DialogFooter className="!mx-0 !mb-0 flex-col rounded-b-xl border-t border-[#ded8ce] bg-[#f5f0e8] px-5 py-4 sm:items-center sm:justify-between">
           <Button type="button" onClick={onAcknowledge} disabled={acknowledging} className="min-w-28">
             {acknowledging ? 'Saving...' : 'Got it'}
           </Button>
+          <p className="text-center text-xs leading-5 text-[#665d52] sm:order-first sm:text-left">
+            Enjoying Homelab Inventory?{' '}
+            <a {...KO_FI_LINK} className="inline-flex items-center gap-1 font-semibold underline underline-offset-2 hover:text-[#20242c]">
+              Support its development <Heart aria-hidden="true" className="size-3.5" />
+            </a>
+          </p>
         </DialogFooter>
       </DialogContent>
     </Dialog>

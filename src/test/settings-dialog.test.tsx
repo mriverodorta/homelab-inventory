@@ -524,6 +524,18 @@ describe('SettingsDialog', () => {
     expect(screen.getByText(/Project data is never attached/)).toBeInTheDocument()
   })
 
+  it.each([
+    [/Feedback.*Roadmap/, 'Buy me a coffee'],
+    [/About.*Purpose/, 'Support on Ko-fi'],
+  ] as const)('offers a direct, private support link in %s', (category, label) => {
+    renderSettings()
+    fireEvent.click(screen.getByRole('button', { name: category }))
+    const link = screen.getByRole('link', { name: label })
+    expect(link).toHaveAttribute('href', 'https://ko-fi.com/maikeldorta')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
   it('explains the product purpose and links to public project resources', () => {
     renderSettings()
     fireEvent.click(screen.getByRole('button', { name: /About.*Purpose, version, and links/ }))

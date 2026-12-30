@@ -119,6 +119,16 @@ describe('WhatsNewDialog', () => {
       />,
     )
 
+    const support = screen.getByRole('link', { name: 'Support its development' })
+    expect(support).toHaveAttribute('href', 'https://ko-fi.com/maikeldorta')
+    expect(support).toHaveAttribute('target', '_blank')
+    expect(support).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(support).not.toHaveFocus()
+    support.addEventListener('click', (event) => event.preventDefault(), { once: true })
+    await user.click(support)
+    expect(onAcknowledge).not.toHaveBeenCalled()
+    expect(onOpenChange).not.toHaveBeenCalled()
+
     await user.click(screen.getByRole('button', { name: /got it/i }))
 
     expect(onAcknowledge).toHaveBeenCalledTimes(1)

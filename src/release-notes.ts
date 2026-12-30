@@ -966,7 +966,9 @@ const RELEASE_0_17_8_DETAILS: UnreleasedReleaseNotes = {
 export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [],
-  notes: [],
+  notes: [
+    "Add optional Ko-fi links to About, Feedback, and What's New.",
+  ],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {

@@ -6,6 +6,7 @@ import {
   Cpu,
   Database,
   FolderCog,
+  Heart,
   Info,
   Bug,
   Lightbulb,
@@ -68,6 +69,7 @@ import type { AuthStatus } from '@/types/auth'
 import type { WorkspaceSummary } from '@/lib/workbook-api'
 import type { SettingsCategory, SettingsDestination } from '@/types/settings-navigation'
 import { cn } from '@/lib/utils'
+import { KO_FI_LINK } from '@/lib/project-links'
 import {
   DEFAULT_REGISTRY_STATE,
   type PrivateTemplatePack,
@@ -905,10 +907,18 @@ function AboutSettings(props: SettingsDialogProps) {
           <p className="mt-2 text-sm leading-5 text-[#554b40]">The newest main-branch build. It may include changes that have not reached stable yet.</p>
         </div>
       </div>
-      <div className="flex flex-wrap gap-2 p-4">
+      <div className="flex flex-wrap gap-2 border-b border-[#e8e1d6] p-4">
         <Button asChild variant="outline"><a href="https://github.com/mriverodorta/homelab-inventory" target="_blank" rel="noreferrer">GitHub repository</a></Button>
         <Button asChild variant="outline"><a href="https://github.com/mriverodorta/homelab-inventory#readme" target="_blank" rel="noreferrer">Documentation</a></Button>
       </div>
+      <SettingRow
+        label="Support Homelab Inventory"
+        description="I build and maintain Homelab Inventory in my spare time. Your support helps cover hosting and development costs."
+      >
+        <Button asChild variant="outline">
+          <a {...KO_FI_LINK}><Heart aria-hidden="true" />Support on Ko-fi</a>
+        </Button>
+      </SettingRow>
     </SettingsSection>
   )
 }
@@ -928,8 +938,13 @@ function FeedbackSettings(props: SettingsDialogProps) {
       <SettingRow label="Community roadmap" description="Review approved proposals, vote once with GitHub, and join linked discussions.">
         <Button asChild variant="outline"><a href="https://homelabinventory.com/roadmap" target="_blank" rel="noreferrer"><Map className="size-4" />View roadmap</a></Button>
       </SettingRow>
-      <div className="border-t border-[#e8e1d6] bg-[#f7f2e9] px-4 py-3 text-xs leading-5 text-[#665d52]">
-        Feedback links include only the public app version and a self-hosted-app source label. Project data is never attached.
+      <SettingRow label="Support the project" description="If Homelab Inventory helps you manage your lab, you can support its development on Ko-fi.">
+        <Button asChild variant="outline">
+          <a {...KO_FI_LINK}><Heart aria-hidden="true" />Buy me a coffee</a>
+        </Button>
+      </SettingRow>
+      <div className="bg-[#f7f2e9] px-4 py-3 text-xs leading-5 text-[#665d52]">
+        Only the feature proposal link includes the app version and source. Project data is never attached.
       </div>
     </SettingsSection>
   )
