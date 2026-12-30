@@ -50,7 +50,7 @@ function schema9Inventory(overrides = {}) {
 }
 
 async function makeTempDir() {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ssi-lowdb-'))
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ssi-legacy-json-'))
   tempDirs.push(dir)
 
   return dir
@@ -331,6 +331,46 @@ afterEach(async () => {
 })
 
 describe('HomelabInventoryStore', () => {
+  it('round-trips all nine legacy JSON files without changing their bytes', async () => {
+    const dataDir = await makeTempDir()
+    // Exercise the file boundary before startup normalizes records or updates timestamps.
+    const files = {
+      'meta.json': { schemaVersion: 29, appLastOpenedWith: '0.17.7' },
+      'stores/inventory.json': schema9Inventory({ servers: [{ id: 7, name: 'Legacy host' }] }),
+      'stores/project.json': { revision: 2, placements: [{ itemType: 'server', itemId: 7, x: 24, y: 48 }] },
+      'stores/agents.json': { devices: {}, hardwareSnapshots: {} },
+      'stores/agent-status.json': { hosts: {} },
+      'stores/registry.json': { settings: { mode: 'disabled' }, links: [] },
+      'stores/routing-cache.json': { version: 4, entries: [] },
+      'stores/backup-management.json': { nextBackupId: 3, backups: [] },
+      'stores/authentication.json': { version: 2, nextAccountId: 4, accounts: [] },
+    }
+    for (const [name, payload] of Object.entries(files)) {
+      await writeJson(path.join(dataDir, name), payload)
+    }
+    const store = createStore({ dataDir, appVersion: '0.17.7' })
+    await store.openStores()
+    expect(Object.keys(store.databases)).toHaveLength(9)
+    for (const [key, file] of Object.entries(store.paths)) {
+      expect(store.databases[key].data).toEqual(files[path.relative(dataDir, file)])
+      await fs.unlink(file)
+    }
+    await store.flush(Object.keys(store.databases))
+    for (const [name, payload] of Object.entries(files)) {
+      expect(await fs.readFile(path.join(dataDir, name), 'utf8')).toBe(`${JSON.stringify(payload, null, 2)}\n`)
+    }
+  })
+
+  it('preserves corrupt inventory for recovery instead of overwriting it with defaults', async () => {
+    const dataDir = await makeTempDir()
+    const store = createStore({ dataDir, appVersion: '0.17.7' })
+    await fs.mkdir(store.storesDir)
+    const truncated = '{"servers":['
+    await fs.writeFile(store.paths.inventory, truncated)
+    await expect(store.openStores()).rejects.toThrow(SyntaxError)
+    expect(await fs.readFile(store.paths.inventory, 'utf8')).toBe(truncated)
+  })
+
   it('automatically migrates schema 28 RAM data with a verified backup and stable topology', async () => {
     const dataDir = await makeTempDir()
     const options = {
@@ -491,7 +531,7 @@ describe('HomelabInventoryStore', () => {
     expect(JSON.parse(await fs.readFile(store.paths.inventory, 'utf8')).servers[0].name)
       .toBe('Eventually persisted')
     expect(consoleError).toHaveBeenCalledWith(
-      'LowDB persistence failed; the write remains queued for retry.',
+      'Legacy JSON persistence failed; the write remains queued for retry.',
       expect.any(Error),
     )
     consoleError.mockRestore()
@@ -1344,7 +1384,7 @@ describe('HomelabInventoryStore', () => {
     ]))
   })
 
-  it('splits an old single-file project into lowdb stores', async () => {
+  it('splits an old single-file project into legacy JSON stores', async () => {
     const dataDir = await makeTempDir()
     const seedDir = path.join(dataDir, 'seed')
     const legacyPath = path.join(dataDir, 'homelab-inventory-project.json')

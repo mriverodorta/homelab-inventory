@@ -30,7 +30,7 @@ describe('ServerEngineRuntime', () => {
     runtime.destroyStore(current)
   })
 
-  it('keeps independent state for each LowDB or demo store', async () => {
+  it('keeps independent state for each legacy JSON or demo store', async () => {
     const runtime = await ServerEngineRuntime.create()
     const first = store(4, 'First Lab')
     const second = store(9, 'Second Lab')

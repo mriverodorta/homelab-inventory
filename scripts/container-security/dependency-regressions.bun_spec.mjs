@@ -164,7 +164,7 @@ describe('rate limiter IP dependency security', () => {
 
 describe('authorization glob dependency security', () => {
   test('Casbin resolves patched brace expansion', () => {
-    expect(Bun.semver.satisfies(minimatchRequire('brace-expansion/package.json').version, '>=5.0.12 <6')).toBe(true)
+    expect(Bun.semver.satisfies(minimatchRequire('brace-expansion/package.json').version, '>=5.1.6 <6')).toBe(true)
     const { minimatch } = casbinRequire('minimatch')
     expect(minimatch('/api/systems/42', '/api/{systems,canvas}/*')).toBe(true)
     expect(minimatch('/api/admin/42', '/api/{systems,canvas}/*')).toBe(false)

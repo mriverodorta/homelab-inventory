@@ -6,12 +6,17 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+### Security
+
+- Pin minimatch to 11.0.31 to address CVE-2026-162207 in pattern compilation. Update brace-expansion to 5.1.6 and verify Casbin authorization behavior.
+
 ### Fixed
 
 - Update Radix UI to 1.10.1 to prevent touch and pen taps from reopening a select menu immediately after dismissal.
 
 ### Maintenance
 
+- Remove lowdb and steno from the legacy JSON importer. Older installations retain the same file formats, recovery journal, and backup-first SQLite upgrade path.
 - Load metadata filter controls when the popover opens. Keep single-use icons out of the shared bundle to reduce Systems and Canvas downloads.
 - Update the Vite React plugin to 6.4.0, React types to 19.3.4, Testing Library user-event to 14.6.15, and both scheduled CodeQL actions to 4.39.7.
 

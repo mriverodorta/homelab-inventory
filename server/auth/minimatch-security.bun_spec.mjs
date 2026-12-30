@@ -23,7 +23,15 @@ test('Casbin minimatch rejects incomplete globstar-parent expansion', () => {
 })
 
 test('Casbin resolves the reviewed minimatch security patch', () => {
-  expect(casbinRequire('minimatch/package.json').version).toBe('11.0.10')
+  expect(casbinRequire('minimatch/package.json').version).toBe('11.0.31')
+})
+
+test('optimized pattern merging preserves project and resource boundaries', () => {
+  const matcher = new Minimatch('/projects/{1,2}/{inventory,canvas}/**', { optimizationLevel: 2 })
+  expect(matcher.match('/projects/1/inventory/servers/7')).toBe(true)
+  expect(matcher.match('/projects/2/canvas/1')).toBe(true)
+  expect(matcher.match('/projects/12/canvas/1')).toBe(false)
+  expect(matcher.match('/projects/1/settings/roles')).toBe(false)
 })
 
 test('prototype keys cannot poison default matcher cache entries (CVE-2026-141514)', () => {

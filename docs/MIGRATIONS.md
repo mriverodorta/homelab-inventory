@@ -4,6 +4,8 @@ Homelab Inventory upgrades older JSON schemas in order, then imports them into i
 
 For the one-time persistence cutover, database paths, verification, backup compatibility, and rollback procedure, read [SQLite Persistence Migration](SQLITE_MIGRATION.md).
 
+The legacy importer reads the original single-file project and split JSON stores directly. Removing lowdb and steno changes neither the JSON format nor the SQLite schema. Keep the original files and any pending transaction journal together. Do not manually convert them before upgrading.
+
 ## Before Upgrading
 
 1. Stop or pause anything that can write to the mounted `/data` directory.
@@ -79,7 +81,7 @@ When schema 2 is detected, startup builds a new database beside the original, pr
 
 Schema 20 adds `/data/stores/backup-management.json` for scheduled-backup preferences and backup/restore history. Existing inventory, project topology, registry relationships, agents, catalog state, and routing data are not changed. Startup creates the new store through the normal backup-first migration chain.
 
-Portable backup files are stored separately under `/data/backups/user`; they are not embedded in lowdb and are never copied recursively into another archive. Restoring application metadata from an older supported backup keeps the currently running schema version so a partial restore cannot roll the database marker backward.
+Portable backup files are stored separately under `/data/backups/user`; they are not embedded in the JSON stores and are never copied recursively into another archive. Restoring application metadata from an older supported backup keeps the currently running schema version so a partial restore cannot roll the database marker backward.
 
 ## Schema 19: Hardware Variant Identity
 

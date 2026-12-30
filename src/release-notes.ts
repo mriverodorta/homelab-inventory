@@ -954,9 +954,11 @@ const RELEASE_0_17_7_DETAILS: UnreleasedReleaseNotes = {
 export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
+    'Update minimatch to prevent excessive CPU use when compiling complex authorization patterns (CVE-2026-162207).',
     'Prevent a tap with a finger or pen from immediately reopening a dropdown you just closed.',
   ],
   notes: [
+    'Remove two storage dependencies while keeping support for older JSON inventories and backups. No manual conversion is needed.',
     'Reduce the initial download for Systems and Canvas by loading metadata filters and icons only where needed.',
   ],
 }

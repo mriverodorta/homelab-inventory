@@ -1,7 +1,6 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { Low } from 'lowdb'
 import { normalizeNetworkProject, recalculateNegotiatedSpeeds } from '../../db/legacy-network-normalization.ts'
 import { getReleaseNotesBetween } from '../../../src/release-notes.ts'
 import {
@@ -292,45 +291,30 @@ async function writeJson(filePath, payload) {
   }
 }
 
-class JsonFileAdapter {
-  constructor(filePath) {
+class LegacyJsonStore {
+  constructor(filePath, defaults, { recoverCache = false } = {}) {
     this.filePath = filePath
+    this.data = defaults
+    this.recoverCache = recoverCache
   }
 
   async read() {
     try {
-      return await readJson(this.filePath)
+      const data = await readJson(this.filePath)
+      if (data) this.data = data
     } catch (error) {
-      if (error?.code === 'ENOENT') {
-        return null
-      }
+      if (error?.code === 'ENOENT') return
+      if (!this.recoverCache || !(error instanceof SyntaxError)) throw error
 
-      throw error
+      // Only the disposable routing cache may be replaced after a parse failure.
+      await fs.rename(this.filePath, `${this.filePath}.corrupt-${timestampForPath()}`)
+      this.data = createRoutingCache()
+      await this.write()
     }
   }
 
-  async write(payload) {
-    await writeJson(this.filePath, payload)
-  }
-}
-
-class RecoverableJsonFileAdapter extends JsonFileAdapter {
-  constructor(filePath, fallback) {
-    super(filePath)
-    this.fallback = fallback
-  }
-
-  async read() {
-    try {
-      return await super.read()
-    } catch (error) {
-      if (!(error instanceof SyntaxError)) throw error
-
-      const quarantinePath = `${this.filePath}.corrupt-${timestampForPath()}`
-      await fs.rename(this.filePath, quarantinePath)
-      await writeJson(this.filePath, this.fallback)
-      return structuredClone(this.fallback)
-    }
+  async write() {
+    if (this.data) await writeJson(this.filePath, this.data)
   }
 }
 
@@ -1491,7 +1475,7 @@ export class HomelabInventoryStore {
   }
 
   async openStores() {
-    this.databases.meta = new Low(new JsonFileAdapter(this.paths.meta), {
+    this.databases.meta = new LegacyJsonStore(this.paths.meta, {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       appLastOpenedWith: this.appVersion,
       lastSeenReleaseNotesVersion: this.appVersion,
@@ -1500,11 +1484,11 @@ export class HomelabInventoryStore {
       onboarding: createOnboardingState('available'),
       updatedAt: new Date().toISOString(),
     })
-    this.databases.inventory = new Low(
-      new JsonFileAdapter(this.paths.inventory),
+    this.databases.inventory = new LegacyJsonStore(
+      this.paths.inventory,
       Object.fromEntries(INVENTORY_TABLES.map((table) => [table, []])),
     )
-    this.databases.project = new Low(new JsonFileAdapter(this.paths.project), {
+    this.databases.project = new LegacyJsonStore(this.paths.project, {
       id: 'default',
       revision: 1,
       metadata: {
@@ -1516,29 +1500,22 @@ export class HomelabInventoryStore {
       assignments: [],
       connections: [],
     })
-    this.databases.agents = new Low(new JsonFileAdapter(this.paths.agents), {
+    this.databases.agents = new LegacyJsonStore(this.paths.agents, {
       enrollments: {},
       devices: {},
       hardwareSnapshots: {},
       hardwareEvents: {},
     })
-    this.databases.agentStatus = new Low(new JsonFileAdapter(this.paths.agentStatus), {
+    this.databases.agentStatus = new LegacyJsonStore(this.paths.agentStatus, {
       hosts: {},
     })
-    this.databases.registry = new Low(
-      new JsonFileAdapter(this.paths.registry),
-      createRegistryStore(),
-    )
-    this.databases.routingCache = new Low(
-      new RecoverableJsonFileAdapter(this.paths.routingCache, createRoutingCache()),
-      createRoutingCache(),
-    )
-    this.databases.backupManagement = new Low(
-      new JsonFileAdapter(this.paths.backupManagement),
-      createBackupManagementStore(),
-    )
-    this.databases.authentication = new Low(
-      new JsonFileAdapter(this.paths.authentication),
+    this.databases.registry = new LegacyJsonStore(this.paths.registry, createRegistryStore())
+    this.databases.routingCache = new LegacyJsonStore(this.paths.routingCache, createRoutingCache(), {
+      recoverCache: true,
+    })
+    this.databases.backupManagement = new LegacyJsonStore(this.paths.backupManagement, createBackupManagementStore())
+    this.databases.authentication = new LegacyJsonStore(
+      this.paths.authentication,
       createAuthenticationStore({ setupRequired: this.freshSetupRequired }),
     )
 
@@ -3616,7 +3593,7 @@ export class HomelabInventoryStore {
       attempts: this.flushRetryAttempt,
     }
 
-    console.error('LowDB persistence failed; the write remains queued for retry.', error)
+    console.error('Legacy JSON persistence failed; the write remains queued for retry.', error)
 
     if (this.flushRetryTimer) return
     const retryDelay = Math.min(
