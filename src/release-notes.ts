@@ -953,8 +953,12 @@ const RELEASE_0_17_7_DETAILS: UnreleasedReleaseNotes = {
 
 export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
   highlights: [],
-  fixes: [],
-  notes: [],
+  fixes: [
+    'Prevent a tap with a finger or pen from immediately reopening a dropdown you just closed.',
+  ],
+  notes: [
+    'Reduce the initial download for Systems and Canvas by loading metadata filters and icons only where needed.',
+  ],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {

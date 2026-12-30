@@ -15,10 +15,11 @@ export default defineConfig({
           groups: [
             // Reserve eager dependencies before grouping controls used by lazy routes.
             { name: 'initial-runtime', tags: ['$initial'], priority: 30 },
-            { name: 'lucide-icons', test: /\/node_modules\/lucide-react\//, priority: 20 },
+            { name: 'lucide-icons', test: /\/node_modules\/lucide-react\//, minShareCount: 2, priority: 20 },
             {
               name: 'radix-controls',
-              test: /\/node_modules\/@radix-ui\/react-(alert-dialog|dialog|dropdown-menu|menu|scroll-area|select|tooltip)\//,
+              // Keep Select with the lazy metadata fields and inventory editors.
+              test: /\/node_modules\/@radix-ui\/react-(alert-dialog|dialog|dropdown-menu|menu|scroll-area|tooltip)\//,
               priority: 10,
             },
           ],

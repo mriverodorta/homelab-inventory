@@ -6,6 +6,15 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+### Fixed
+
+- Update Radix UI to 1.10.1 to prevent touch and pen taps from reopening a select menu immediately after dismissal.
+
+### Maintenance
+
+- Load metadata filter controls when the popover opens. Keep single-use icons out of the shared bundle to reduce Systems and Canvas downloads.
+- Update the Vite React plugin to 6.4.0, React types to 19.3.4, Testing Library user-event to 14.6.15, and both scheduled CodeQL actions to 4.39.7.
+
 ## [0.17.7] - 2026-12-23
 
 ### Security

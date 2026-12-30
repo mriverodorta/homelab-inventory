@@ -137,6 +137,22 @@ beforeEach(() => {
 })
 
 describe('SystemsWorkspace', () => {
+  it('loads the metadata dropdown only after opening its popover', async () => {
+    useInventoryMetadataCatalogMock.mockReturnValue({
+      data: { revision: 1, definitions: [], tags: [{ id: 1, name: 'Production', archivedAt: null }] },
+      isSuccess: true,
+    })
+    renderWorkspace()
+    expect(screen.queryByText('Any tags')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Metadata' }))
+    expect(await screen.findByText('Any tags')).toBeVisible()
+    fireEvent.click(screen.getByRole('combobox'))
+    fireEvent.click(await screen.findByRole('option', { name: 'Has tags' }))
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(screen.getByText('Any tags')).toBeVisible()
+  })
+
   it('renders dense operational columns and host states', () => {
     renderWorkspace()
     expect(screen.getByRole('heading', { name: 'Systems' })).toBeVisible()
