@@ -951,7 +951,7 @@ const RELEASE_0_17_7_DETAILS: UnreleasedReleaseNotes = {
   ],
 }
 
-export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+const RELEASE_0_17_8_DETAILS: UnreleasedReleaseNotes = {
   highlights: [],
   fixes: [
     'Update minimatch to prevent excessive CPU use when compiling complex authorization patterns (CVE-2026-162207).',
@@ -961,6 +961,12 @@ export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
     'Remove two storage dependencies while keeping support for older JSON inventories and backups. No manual conversion is needed.',
     'Reduce the initial download for Systems and Canvas by loading metadata filters and icons only where needed.',
   ],
+}
+
+export const UNRELEASED_RELEASE_NOTES: UnreleasedReleaseNotes = {
+  highlights: [],
+  fixes: [],
+  notes: [],
 }
 
 const RELEASE_0_11_2_DETAILS: UnreleasedReleaseNotes = {
@@ -1490,9 +1496,16 @@ const RELEASE_0_2_1_DETAILS: UnreleasedReleaseNotes = {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.17.8',
+    date: '2026-12-30',
+    channel: 'latest',
+    title: 'Authorization security and legacy inventory compatibility',
+    ...RELEASE_0_17_8_DETAILS,
+  },
+  {
     version: '0.17.7',
     date: '2026-12-23',
-    channel: 'latest',
+    channel: 'release',
     title: 'Chart security and canvas maintenance',
     ...RELEASE_0_17_7_DETAILS,
   },

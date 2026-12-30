@@ -6,6 +6,8 @@ This project follows semver-style Docker tags. The `stable` image points at the 
 
 ## Unreleased
 
+## [0.17.8] - 2026-12-30
+
 ### Security
 
 - Pin minimatch to 11.0.31 to address CVE-2026-162207 in pattern compilation. Update brace-expansion to 5.1.6 and verify Casbin authorization behavior.
